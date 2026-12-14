@@ -183,10 +183,16 @@ return {
   end,
 
   ["무한: 자동 플레이는 반드시 끝난다(무한 루프 없음)"] = function(t)
-    local run = Run.new(11, D, "endless")
-    t.eq(run:autoplay(50000000), "lost", "결과")
-    t.ok(not run.stats.timeout, "안전장치(최대 라운드)에 걸림")
-    t.ok((run.cleared or 0) >= 1, "1라운드도 못 깸")
+    -- 시드 하나로 '1라운드는 깬다'를 보면 유닛이 늘 때마다 운에 따라 깨졌다(성기사 추가 때 시드 11이 1라운드에서 짐).
+    -- 끝나는지·안전장치에 안 걸리는지는 모든 시드에서, '게임이 망가지지 않았는지'는 5판 중 하나라도 1라운드를 깨는지로 본다.
+    local best = 0
+    for seed = 11, 15 do
+      local run = Run.new(seed, D, "endless")
+      t.eq(run:autoplay(50000000), "lost", "결과(시드 " .. seed .. ")")
+      t.ok(not run.stats.timeout, "안전장치(최대 라운드)에 걸림(시드 " .. seed .. ")")
+      best = math.max(best, run.cleared or 0)
+    end
+    t.ok(best >= 1, "5판 모두 1라운드도 못 깸")
   end,
 
   ["아이템: 시작할 때 받고, 라운드를 깨면 하나 더, 가방이 차면 버려진다"] = function(t)

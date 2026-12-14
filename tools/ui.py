@@ -35,7 +35,7 @@ PIPES = {
     "art": {"name": "그림", "stages": ["생성", "픽셀 변환", "프레임 나누기", "프레임 만들기", "팔레트", "게임에 넣기", "장부"]},
     "style": {"name": "기준 그림", "stages": ["기준 분석", "규격 검사"]},
     "sfx": {"name": "효과음", "stages": ["생성", "형식 변환", "게임에 넣기", "장부"]},
-    "roster": {"name": "캐릭터 역할", "stages": ["저장", "테스트", "시뮬레이터", "웹 빌드"]},
+    "roster": {"name": "캐릭터 역할", "stages": ["저장", "밸런스 맞추기", "테스트", "시뮬레이터", "웹 빌드"]},
     "check": {"name": "점검", "stages": ["테스트", "시뮬레이터", "스크린샷"]},
     "build": {"name": "빌드·기타", "stages": ["실행"]},
 }
@@ -456,6 +456,41 @@ def state():
     return {"pipes": pipes, "jobs": js, "health": health(), "assets": assets(), "time": now()}
 
 
+# ---------------- 바뀔 때만 알리기 (SSE) ----------------
+# 페이지가 1초마다 묻는 대신, 연결 하나를 열어 두고 서버가 '바뀐 게 있을 때만' 새 상태를 보낸다.
+# 터미널 작업·파일 변화는 알림이 없으니 서버 안에서만 살펴보고, 같으면 아무것도 보내지 않는다.
+subs = []
+subs_lock = threading.Lock()
+latest = {"payload": None, "sig": None}
+
+
+def watcher():
+    import queue as _q  # noqa: F401
+    while True:
+        try:
+            # 8배 보기용 사본도 그림이 바뀌면 바로 맞춘다(버튼을 누를 때만 만들어서, 열어 둔 폴더에 새 그림이 없었음)
+            make_sprite_view(OUT / "sprites_x8")
+        except Exception as e:
+            print("8배 사본 만들기 오류:", e, flush=True)
+        try:
+            st = state()
+            sig = json.dumps({k: v for k, v in st.items() if k != "time"}, ensure_ascii=False, sort_keys=True)
+            if sig != latest["sig"]:
+                latest["sig"] = sig
+                latest["payload"] = json.dumps(st, ensure_ascii=False)
+                with subs_lock:
+                    for q in subs:
+                        q.put(latest["payload"])
+        except Exception as e:  # 살피다 오류가 나도 서버는 계속
+            print("상태 살피기 오류:", e, flush=True)
+        time.sleep(0.5)
+
+
+def poke():
+    """버튼으로 작업을 넣은 직후처럼, 바로 알려야 할 때(다음 살피기를 기다리지 않음)."""
+    latest["sig"] = None
+
+
 # ---------------- HTTP ----------------
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a):
@@ -473,12 +508,44 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def events(self):
+        import queue
+        q = queue.Queue()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "keep-alive")
+        self.end_headers()
+        with subs_lock:
+            subs.append(q)
+        try:
+            first = latest["payload"] or json.dumps(state(), ensure_ascii=False)
+            self.wfile.write(("data: " + first + "\n\n").encode())
+            self.wfile.flush()
+            while True:
+                try:
+                    msg = q.get(timeout=20)
+                    while not q.empty():  # 밀린 게 여럿이면 마지막 것만
+                        msg = q.get_nowait()
+                    self.wfile.write(("data: " + msg + "\n\n").encode())
+                except queue.Empty:
+                    self.wfile.write(b": keep\n\n")  # 연결 유지용 빈 줄(화면은 안 바뀜)
+                self.wfile.flush()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            pass
+        finally:
+            with subs_lock:
+                if q in subs:
+                    subs.remove(q)
+
     def do_GET(self):
         path = unquote(urlparse(self.path).path)
         if path == "/":
             return self.send(200, PAGE.read_text(encoding="utf-8"), "text/html; charset=utf-8")
         if path == "/api/state":
             return self.send(200, state())
+        if path == "/api/events":
+            return self.events()
         if path.startswith("/f/"):
             rel = path[3:]
             target = (ROOT / rel).resolve()
@@ -506,6 +573,7 @@ class H(BaseHTTPRequestHandler):
                 job = add_job(pipe, body.get("params") or {})
             except (ValueError, TypeError) as e:
                 return self.send(400, {"error": str(e)})
+            poke()
             return self.send(200, {"id": job["id"]})
         if path == "/api/cancel":
             jid = body.get("id")
@@ -577,6 +645,7 @@ def main():
     load_history()
     for p in PIPES:
         threading.Thread(target=worker, args=(p,), daemon=True).start()
+    threading.Thread(target=watcher, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), H)
     url = f"http://127.0.0.1:{a.port}"
     print(f"통제 UI: {url}  (끄려면 Ctrl+C)", flush=True)

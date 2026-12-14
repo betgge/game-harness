@@ -1,7 +1,7 @@
 -- 전체 밸런스 수치. 밸런스 조정은 이 파일과 hero/symbols/enemies/stages 만 고친다.
 return {
   start_gold = 20,
-  spin_cost = 3,     -- 유닛 종류가 늘면 줄 맞을 확률이 떨어져서 5→3 (엘프 추가 때 시뮬로 맞춤)
+  spin_cost = 2,     -- 유닛 종류가 늘면 줄 맞을 확률이 떨어져서 5→3 (엘프 추가 때 시뮬로 맞춤). 캐릭터 역할 저장 때 roster.py 가 자동으로 다시 맞춤
   wave_reward = 15,
   max_units = 8,            -- 넘치면 새 유닛이 가장 약한 유닛을 흡수한다
   absorb_ratio = 0.5,       -- 흡수할 때 가져오는 능력치 비율

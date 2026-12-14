@@ -164,27 +164,90 @@ def run(cmd, timeout=900):
     return r.returncode, out
 
 
+BALANCE_LUA = ROOT / "game" / "data" / "balance.lua"
+SPIN_COSTS = range(1, 7)      # 자동으로 맞출 때 시험해 볼 '한 번 돌리기' 비용
+TUNE_RUNS = 400               # 자동 맞추기 시뮬 판 수(값 하나당)
+
+
+def bronze_rate():
+    """무한 모드 시뮬 → 동메달(10라운드) 도달률(0~1). 못 읽으면 None."""
+    _, out = run([PY, "tools/dev.py", "sim", "--endless", "-n", str(TUNE_RUNS)])
+    m = re.search(r"bronze\s+\(round\s+\d+\):\s+([\d.]+)%", out)
+    return float(m.group(1)) / 100 if m else None
+
+
+def get_spin_cost():
+    m = re.search(r"^\s*spin_cost\s*=\s*(\d+)", BALANCE_LUA.read_text(encoding="utf-8"), re.M)
+    return int(m.group(1)) if m else None
+
+
+def set_spin_cost(v):
+    txt = BALANCE_LUA.read_text(encoding="utf-8")
+    BALANCE_LUA.write_text(re.sub(r"^(\s*spin_cost\s*=\s*)\d+", lambda m: m.group(1) + str(v), txt, count=1, flags=re.M),
+                           encoding="utf-8")
+
+
+def tune_balance():
+    """캐릭터가 늘거나 줄면 줄 맞을 확률이 달라져 난이도가 크게 변한다(성기사 추가 때 동메달 71%→35%).
+    동메달 도달률이 목표 밖이면 '한 번 돌리기' 비용을 바꿔 가며 시뮬로 목표 가운데에 가장 가까운 값을 고른다."""
+    from dev import ENDLESS_BRONZE_RANGE
+    lo, hi = ENDLESS_BRONZE_RANGE
+    mid = (lo + hi) / 2
+    stage("밸런스 맞추기", "run", "무한 모드 시뮬로 난이도 확인 중")
+    cur = get_spin_cost()
+    b = bronze_rate()
+    if b is None or cur is None:
+        stage("밸런스 맞추기", "warn", "시뮬 결과를 못 읽음 — 그대로 둠")
+        return
+    if lo <= b <= hi:
+        stage("밸런스 맞추기", "ok", f"그대로 둠 — 동메달 {b*100:.1f}% (목표 {lo*100:.0f}~{hi*100:.0f}%)")
+        return
+    print(f"동메달 도달률 {b*100:.1f}% 가 목표({lo*100:.0f}~{hi*100:.0f}%) 밖 → 돌리기 비용을 맞춥니다")
+    tried = {cur: b}
+    # 쉬워야 하면 싸게, 어려워야 하면 비싸게 — 그쪽 방향으로만 한 칸씩
+    step = -1 if b < lo else 1
+    v = cur + step
+    while v in SPIN_COSTS:
+        set_spin_cost(v)
+        stage("밸런스 맞추기", "run", f"돌리기 {v}골드 시험 중")
+        tried[v] = bronze_rate() or 0
+        print(f"  돌리기 {v}골드 → 동메달 {tried[v]*100:.1f}%")
+        if (step < 0 and tried[v] >= mid) or (step > 0 and tried[v] <= mid):
+            break
+        v += step
+    best = min(tried, key=lambda k: (not (lo <= tried[k] <= hi), abs(tried[k] - mid)))
+    set_spin_cost(best)
+    ok = lo <= tried[best] <= hi
+    detail = f"돌리기 {cur}→{best}골드: 동메달 {b*100:.1f}% → {tried[best]*100:.1f}%"
+    stage("밸런스 맞추기", "ok" if ok else "warn", detail + ("" if ok else " (목표 안으로 못 넣음)"))
+    print(detail)
+
+
 def apply(entries, web=True):
-    """저장 → 테스트(실패하면 되돌림) → 시뮬 → 웹 빌드"""
+    """저장 → 밸런스 맞추기(돌리기 비용) → 테스트(실패하면 전부 되돌림) → 시뮬 → 웹 빌드"""
     old_json = ROSTER_JSON.read_text(encoding="utf-8") if ROSTER_JSON.exists() else None
     old_lua = ROSTER_LUA.read_text(encoding="utf-8") if ROSTER_LUA.exists() else None
+    old_bal = BALANCE_LUA.read_text(encoding="utf-8")
     stage("저장", "run")
     ROSTER_JSON.parent.mkdir(exist_ok=True)
     ROSTER_JSON.write_text(json.dumps(entries, ensure_ascii=False, indent=1), encoding="utf-8")
     ROSTER_LUA.write_text(to_lua(entries), encoding="utf-8")
     stage("저장", "ok", f"{len(entries)}명")
 
+    tune_balance()
+
     stage("테스트", "run")
     code, out = run([PY, "tools/dev.py", "test"])
     if code != 0:
         print(out[-3000:])
-        for path, old in ((ROSTER_JSON, old_json), (ROSTER_LUA, old_lua)):
+        for path, old in ((ROSTER_JSON, old_json), (ROSTER_LUA, old_lua), (BALANCE_LUA, old_bal)):
             if old is None:
                 path.unlink(missing_ok=True)
             else:
                 path.write_text(old, encoding="utf-8")
-        stage("테스트", "fail", "실패 → 저장 전으로 되돌림")
-        print("테스트가 실패해서 저장 전 상태로 되돌렸어요. 위 로그를 확인하세요.")
+        fails = [l.split("::", 1)[-1].strip() for l in out.splitlines() if l.startswith("FAIL")]
+        stage("테스트", "fail", "실패 → 저장 전으로 되돌림: " + " / ".join(fails[:2]))
+        print("테스트가 실패해서 캐릭터·밸런스를 저장 전 상태로 되돌렸어요. 위 로그를 확인하세요.")
         return 1
     stage("테스트", "ok", next((l for l in out.splitlines() if l.startswith("결과:")), ""))
 

@@ -21,6 +21,7 @@
 | game/assets/sprites/elf_walk.png | 그림 | ai:Codex (gpt-6.3-astra, effort low) | AI 생성 시트 후 픽셀 변환(Pixel Snapper) | 2026-12-14 |
 | game/assets/sprites/golem.png | 그림 | ai:Codex (gpt-6.3-astra, effort low) |  | 2026-12-13 |
 | game/assets/sprites/knight_s.png | 그림 | ai:Codex (gpt-6.3-astra, effort low) |  | 2026-12-13 |
+| game/assets/sprites/paladin.png | 그림 | ai:Codex (gpt-6.3-astra, effort low) | AI 생성 후 픽셀 변환(Pixel Snapper) | 2026-12-14 |
 | game/assets/sprites/shield.png | 그림 | ai:Codex (gpt-6.3-astra, effort low) | AI 생성 후 픽셀 변환(Pixel Snapper) | 2026-12-13 |
 | game/assets/sprites/shield_attack.png | 그림 | user | 사용자가 준 동작 시트에서 변환(Pixel Snapper) | 2026-12-14 |
 | game/assets/sprites/shield_dash.png | 그림 | user | 사용자가 준 동작 시트에서 변환(Pixel Snapper) | 2026-12-14 |

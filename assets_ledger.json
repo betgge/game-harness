@@ -172,6 +172,15 @@
       "date": "2026-12-13"
     },
     {
+      "path": "game/assets/sprites/paladin.png",
+      "source": "ai:Codex (gpt-6.3-astra, effort low)",
+      "license": "AI 생성 후 픽셀 변환(Pixel Snapper)",
+      "prompt": "A large square image (about 1024x1024) of a retro pixel-art game sprite: 금빛갑주를 입고 성스러운 디자인의 성기사.. Chunky pixel art where every art pixel is a uniform square block of about 31px; the subject is about 26 blocks tall or wide (bigger subject = more blocks, never bigger blocks), single subject centered, full body visible, bold dark outline one block thick, flat shading with 2-3 tones per color, limited palette, no anti-aliasing, no gradients, no text, no ground shadow, flat solid pure magenta (#FF00FF) background.",
+      "tool_detail": "",
+      "note": "후보 1번 선택",
+      "date": "2026-12-14"
+    },
+    {
       "path": "game/assets/sprites/shield.png",
       "source": "ai:Codex (gpt-6.3-astra, effort low)",
       "license": "AI 생성 후 픽셀 변환(Pixel Snapper)",

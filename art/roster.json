@@ -11,5 +11,20 @@
   "preset": "fast",
   "name": "Elf",
   "note": "빠른 검사: 공격 빠르고 체력 낮음"
+ },
+ {
+  "hp": 30,
+  "atk": 6,
+  "speed": 55,
+  "range": 16,
+  "cooldown": 0.7,
+  "weight": 30,
+  "id": "paladin",
+  "role": "unit",
+  "preset": "fighter",
+  "ranged": false,
+  "faces": 1,
+  "name": "Paladin",
+  "note": ""
  }
 ]

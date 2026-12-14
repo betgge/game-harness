@@ -1,110 +1,122 @@
 {
- "sword": {
-  "scale": 0.8,
-  "align": "bottom",
-  "cells": [
-   27,
-   21
-  ],
-  "colors": 16,
-  "pixel_size": null,
-  "palette": true,
-  "keep_grid": false
- },
- "golem": {
-  "scale": 2.0,
-  "align": "bottom",
-  "cells": [
-   52,
-   50
-  ],
-  "colors": 16,
-  "pixel_size": null,
-  "palette": true,
-  "keep_grid": false
- },
- "knight_s": {
-  "scale": 1.0,
-  "align": "bottom",
-  "cells": [
-   30,
-   27
-  ],
-  "colors": 16,
-  "pixel_size": null,
-  "palette": true,
-  "keep_grid": false
- },
- "bow": {
-  "scale": 0.8,
-  "align": "bottom",
-  "cells": [
-   23,
-   24
-  ],
-  "colors": 16,
-  "pixel_size": null,
-  "palette": true,
-  "keep_grid": false
- },
- "shield": {
-  "scale": 0.8,
-  "align": "bottom",
-  "cells": [
-   19,
-   20
-  ],
-  "colors": 16,
-  "pixel_size": null,
-  "palette": true,
-  "keep_grid": false
- },
- "coin": {
-  "scale": 0.45,
-  "align": "center",
-  "cells": [
-   16,
-   16
-  ],
-  "colors": 16,
-  "pixel_size": null,
-  "palette": true,
-  "keep_grid": false
- },
- "slime": {
-  "scale": 0.6,
-  "align": "bottom",
-  "cells": [
-   18,
-   12
-  ],
-  "colors": 16,
-  "pixel_size": null,
-  "palette": true,
-  "keep_grid": false
- },
- "bat": {
-  "scale": 0.6,
-  "align": "center",
-  "cells": [
-   14,
-   10
-  ],
-  "colors": 16,
-  "pixel_size": null,
-  "palette": true,
-  "keep_grid": false
- },
- "elf": {
-  "scale": 1.0,
-  "align": "bottom",
-  "cells": [
-   34,
-   30
-  ],
-  "colors": 16,
-  "pixel_size": null,
-  "palette": true,
-  "keep_grid": true
- }
+  "sword": {
+    "scale": 0.8,
+    "align": "bottom",
+    "cells": [
+      27,
+      21
+    ],
+    "colors": 16,
+    "pixel_size": null,
+    "palette": true,
+    "keep_grid": false
+  },
+  "golem": {
+    "scale": 2.0,
+    "align": "bottom",
+    "cells": [
+      52,
+      50
+    ],
+    "colors": 16,
+    "pixel_size": null,
+    "palette": true,
+    "keep_grid": false
+  },
+  "knight_s": {
+    "scale": 1.0,
+    "align": "bottom",
+    "cells": [
+      30,
+      27
+    ],
+    "colors": 16,
+    "pixel_size": null,
+    "palette": true,
+    "keep_grid": false
+  },
+  "bow": {
+    "scale": 0.8,
+    "align": "bottom",
+    "cells": [
+      23,
+      24
+    ],
+    "colors": 16,
+    "pixel_size": null,
+    "palette": true,
+    "keep_grid": false
+  },
+  "shield": {
+    "scale": 0.8,
+    "align": "bottom",
+    "cells": [
+      19,
+      20
+    ],
+    "colors": 16,
+    "pixel_size": null,
+    "palette": true,
+    "keep_grid": false
+  },
+  "coin": {
+    "scale": 0.45,
+    "align": "center",
+    "cells": [
+      16,
+      16
+    ],
+    "colors": 16,
+    "pixel_size": null,
+    "palette": true,
+    "keep_grid": false
+  },
+  "slime": {
+    "scale": 0.6,
+    "align": "bottom",
+    "cells": [
+      18,
+      12
+    ],
+    "colors": 16,
+    "pixel_size": null,
+    "palette": true,
+    "keep_grid": false
+  },
+  "bat": {
+    "scale": 0.6,
+    "align": "center",
+    "cells": [
+      14,
+      10
+    ],
+    "colors": 16,
+    "pixel_size": null,
+    "palette": true,
+    "keep_grid": false
+  },
+  "elf": {
+    "scale": 1.0,
+    "align": "bottom",
+    "cells": [
+      34,
+      30
+    ],
+    "colors": 16,
+    "pixel_size": null,
+    "palette": true,
+    "keep_grid": true
+  },
+  "paladin": {
+    "scale": 1.0,
+    "align": "bottom",
+    "cells": [
+      28,
+      30
+    ],
+    "colors": 16,
+    "pixel_size": null,
+    "palette": true,
+    "keep_grid": false
+  }
 }
