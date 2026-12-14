@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>게임 하네스 통제실</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --bg:#111318; --panel:#1a1d24; --panel2:#21252e; --line:#2e333e; --text:#e6e8ee; --dim:#8b92a3;
+    --blue:#4f8cff; --green:#3fbf73; --yellow:#e6b84a; --red:#e5534b; --gray:#4a505c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:10px 20px;border-bottom:1px solid var(--line);background:#0d0f13;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+  header h1{font-size:16px;margin:0;white-space:nowrap}
+  nav{display:flex;gap:4px}
+  nav button{background:transparent;border:1px solid transparent;color:var(--dim);padding:7px 14px;border-radius:8px;font-weight:600}
+  nav button.on{background:var(--panel2);border-color:var(--line);color:var(--text)}
+  nav button .run{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blue);margin-left:6px;vertical-align:middle;animation:pulse 1s infinite}
+  #health{display:flex;flex-wrap:wrap;gap:6px;flex:1;justify-content:flex-end}
+  .chip{padding:2px 8px;border-radius:999px;font-size:11px;border:1px solid var(--line);background:var(--panel)}
+  .chip.ok{border-color:#2c6b47;color:#9fe0b8} .chip.no{border-color:#6b2f2c;color:#f0a39e} .chip.warn{border-color:#6b5a2c;color:#f0d79e}
+  #clock{color:var(--dim);font-size:11px;white-space:nowrap}
+  .tab{display:none;padding:16px 20px}
+  .tab.on{display:block}
+  .cols{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+  .panel h2{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .panel h2 small{color:var(--dim);font-weight:normal}
+  label{display:block;font-size:12px;color:var(--dim);margin:8px 0 3px}
+  input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:7px 8px;font:inherit}
+  textarea{min-height:58px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 11px;font:inherit;cursor:pointer}
+  button:hover{border-color:var(--blue)}
+  button.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+  button.danger{border-color:#6b2f2c;color:#f0a39e}
+  .msg{font-size:12px;margin-top:6px;min-height:16px}
+  .msg.err{color:var(--red)} .msg.ok{color:var(--green)}
+  .check{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--dim)}
+  .check input{width:auto}
+  .game-wrap{display:grid;grid-template-columns:auto minmax(300px,1fr);gap:16px;align-items:start}
+  .variants{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .variant{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:6px;cursor:pointer;width:200px;text-align:left;color:var(--text)}
+  .variant:hover{border-color:#3a4a6a}
+  .variant.on{border-color:var(--blue);background:#18233a}
+  .variant img{width:100%;aspect-ratio:16/9;image-rendering:pixelated;border-radius:6px;display:block;background:#000}
+  .variant b{display:block;font-size:13px;margin:5px 2px 1px}
+  .variant span{display:block;font-size:11px;color:var(--dim);margin:0 2px;line-height:1.35}
+  .variant .nobuild{color:var(--yellow)}
+  .screen{background:#000;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:min(1280px, calc(100vw - 400px));aspect-ratio:16/9;position:relative}
+  .screen iframe{width:100%;height:100%;border:0;display:block}
+  .screen .empty-screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--dim);text-align:center;padding:20px}
+  .keys{font-size:12px;color:var(--dim);line-height:1.9}
+  .keys b{display:inline-block;min-width:22px;padding:0 5px;border:1px solid var(--line);border-radius:4px;background:var(--panel2);color:var(--text);text-align:center;font-weight:600}
+  .shots{display:flex;flex-direction:column;gap:8px}
+  .shots img{width:100%;image-rendering:pixelated;border:1px solid var(--line);border-radius:6px}
+  .pipe{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+  .pipe-head{display:flex;align-items:center;gap:8px}
+  .pipe-head b{font-size:15px;white-space:nowrap}
+  .pipe-head .sub{color:var(--dim);font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600;white-space:nowrap}
+  .b-queued{background:#2e333e;color:#c4c9d4} .b-running{background:#1c3566;color:#a9c6ff}
+  .b-ok{background:#1b4630;color:#9fe0b8} .b-fail{background:#4d1f1c;color:#f0a39e} .b-canceled{background:#3a3a3a;color:#bbb} .b-idle{background:#23272f;color:var(--dim)}
+  .stages{display:flex;flex-wrap:wrap;align-items:stretch;gap:4px}
+  .stage{flex:1;min-width:90px;border-radius:7px;padding:6px 8px;background:var(--panel2);border:1px solid var(--line);font-size:12px}
+  .stage .nm{font-weight:600;display:flex;align-items:center;gap:5px}
+  .stage .dt{color:var(--dim);font-size:11px;margin-top:2px;word-break:break-all}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--gray);flex:none}
+  .s-run{border-color:var(--blue)} .s-run .dot{background:var(--blue);animation:pulse 1s infinite}
+  .s-ok{border-color:#2c6b47} .s-ok .dot{background:var(--green)}
+  .s-warn{border-color:#6b5a2c} .s-warn .dot{background:var(--yellow)}
+  .s-fail{border-color:#6b2f2c} .s-fail .dot{background:var(--red)}
+  .s-skip{opacity:.45}
+  @keyframes pulse{50%{opacity:.3}}
+  .outs{display:flex;flex-wrap:wrap;gap:8px}
+  .out{background:#0d0f13;border:1px solid var(--line);border-radius:6px;padding:6px;text-align:center;font-size:11px;color:var(--dim);max-width:100%}
+  .out img{display:block;max-width:260px;max-height:200px;image-rendering:pixelated;background:repeating-conic-gradient(#1c1f26 0 25%,#15171c 0 50%) 0 0/16px 16px;margin:0 auto 4px}
+  .out audio{width:220px}
+  pre.log{background:#0b0c10;border:1px solid var(--line);border-radius:6px;padding:8px;margin:0;max-height:200px;overflow:auto;font:12px/1.4 Consolas,monospace;color:#c9cdd6;white-space:pre-wrap}
+  .empty{color:var(--dim);font-size:13px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+  tr.sel td{background:#1f2633}
+  tr.click{cursor:pointer}
+  .gallery{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+  .spr{background:#0d0f13;border:1px solid var(--line);border-radius:6px;padding:6px;text-align:center;font-size:11px;color:var(--dim);cursor:pointer}
+  .spr img{image-rendering:pixelated;image-rendering:crisp-edges;display:block;margin:0 auto 4px}
+  .spr img{image-rendering:pixelated}
+  .spr.sel{border-color:var(--blue);background:#18233a}
+  .role{display:inline-block;margin-top:3px;padding:1px 6px;border-radius:8px;font-size:10px;background:#2a2f3a;color:var(--dim)}
+  .role.unit{background:#1f3a2a;color:#9be0a8}.role.enemy{background:#3a1f22;color:#f0a0a0}.role.hero{background:#3a331f;color:#f0d890}
+  .cand{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+  .cand .spr img{width:160px;height:auto}
+  .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .grid4 label{margin-top:4px}
+  .bars{display:flex;flex-direction:column;gap:4px;font-size:12px}
+  .bar{display:grid;grid-template-columns:60px 1fr 64px;align-items:center;gap:6px}
+  .bar .track{height:8px;background:var(--panel2);border-radius:4px;overflow:hidden}
+  .bar .fill{height:100%;background:var(--blue)}
+  .bar .fill.lost{background:var(--red)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎮 게임 하네스</h1>
+  <nav id="nav">
+    <button data-tab="game" data-label="🎮 게임">🎮 게임</button>
+    <button data-tab="test" data-label="🧪 테스트 맵">🧪 테스트 맵</button>
+    <button data-tab="art" data-label="🖼️ 그림">🖼️ 그림</button>
+    <button data-tab="sfx" data-label="🔊 효과음">🔊 효과음</button>
+    <button data-tab="check" data-label="✅ 점검·빌드">✅ 점검·빌드</button>
+    <button data-tab="history" data-label="🗂️ 작업 기록">🗂️ 작업 기록</button>
+  </nav>
+  <div id="health"></div>
+  <div id="clock"></div>
+</header>
+
+<!-- ===== 게임 ===== -->
+<section class="tab" id="tab-game">
+  <div class="game-wrap">
+    <div>
+      <div class="variants" id="variants"></div>
+      <div class="screen" id="screen"></div>
+      <div class="btns">
+        <button class="primary" onclick="job('build',{action:'web'})" title="코드·그림을 바꾼 뒤 누르면 모든 화면을 최신 상태로 다시 만들어요">🔄 최신 코드로 다시 빌드</button>
+        <button onclick="job('build',{action:'variants'})" title="화면별 미리보기 그림을 다시 찍어요">📷 미리보기 다시 찍기</button>
+        <button onclick="loadGame(true)">↻ 처음부터 다시</button>
+        <button onclick="job('build',{action:'run'})">🪟 창으로 실행(원본 엔진)</button>
+        <span class="msg" id="m_game" style="align-self:center"></span>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h2>🎬 최근 자동 플레이 녹화 <small id="replay_time">Claude 가 테스트할 때마다 자동으로 바뀌어요</small>
+          <button style="margin-left:auto" onclick="job('check',{action:'replay'})">지금 녹화</button></h2>
+        <div id="replay"></div>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <h2>🕹️ 조작 <small>화면을 한 번 눌러야 키가 먹어요</small></h2>
+        <div class="keys">
+          <b>Space</b> 슬롯 돌리기(유닛 소환) · <b>Enter</b> 전투 시작<br>
+          <b>W</b><b>A</b><b>S</b><b>D</b> / 방향키 영웅 이동 (공격은 자동)<br>
+          <b>R</b> 다시 시작
+        </div>
+      </div>
+      <div id="pipe-game"></div>
+      <div class="panel" style="padding:10px 14px"><div class="empty">아래 카드: 가장 최근 테스트·빌드 (터미널에서 Claude 가 돌린 것 포함)</div></div>
+      <div class="panel">
+        <h2>📸 기준 장면 <small>점검이 찍은 최신 화면</small></h2>
+        <div class="shots" id="shots"></div>
+      </div>
+      <div class="panel">
+        <h2>📊 최근 시뮬레이터</h2>
+        <div id="sim" class="bars"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 테스트 맵 ===== -->
+<section class="tab" id="tab-test">
+  <div class="game-wrap">
+    <div>
+      <div class="btns" style="margin:0 0 8px">
+        <button id="tz_field" onclick="pickTestView('test')">기본 화면</button>
+        <button id="tz_zoom" onclick="pickTestView('test_zoom')">확대 화면 (그림 2배 — 캐릭터 자세히 보기)</button>
+      </div>
+      <div class="screen" id="testscreen"></div>
+      <div class="btns">
+        <button class="primary" onclick="job('build',{action:'web'})" title="캐릭터·코드를 바꾼 뒤 누르면 테스트 맵도 최신으로 다시 만들어요">🔄 최신 코드로 다시 빌드</button>
+        <button onclick="loadTest(true)">↻ 처음부터 다시</button>
+        <button onclick="job('build',{action:'run_sandbox'})">🪟 창으로 실행(원본 엔진)</button>
+        <span class="empty" id="test_time" style="align-self:center"></span>
+        <span id="test_hint" style="align-self:center"></span>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <h2>🕹️ 조작 <small>화면을 한 번 눌러야 키가 먹어요</small></h2>
+        <div class="keys">
+          왼쪽 판에서 캐릭터 고르기: <b>클릭</b> 또는 <b>숫자</b> · <b>Q</b>/<b>E</b> 앞뒤<br>
+          <b>필드 클릭</b> 그 자리에 소환 · <b>Shift</b>+클릭 5마리<br>
+          <b>C</b> 적 지우기 · <b>X</b> 아군 지우기 · <b>G</b> 영웅 무적 켜기/끄기 · <b>V</b> 적 웨이브 켜기/끄기(켜자마자 켜짐 — 일반 맵처럼 라운드마다 적이 몰려옴)<br>
+          <b>P</b> 일시정지 · <b>R</b> 비우고 다시 · <b>W</b><b>A</b><b>S</b><b>D</b> 영웅 이동
+        </div>
+        <h2 style="margin-top:12px">🎞️ 모션 보기 <small>고른 캐릭터의 동작을 크게</small></h2>
+        <div class="keys">
+          <b>M</b> 모션 보기 켜기/끄기 — 대기·걷기·공격·맞기·돌기·실제 크기를 칸마다 반복<br>
+          <b>T</b> 느리게(1/4) · <b>P</b> 멈춤 · 멈춘 채로 <b>F</b> 한 칸(1/30초)씩 넘기기<br>
+          <b>O</b> 어니언 스킨 — 앞 프레임을 하늘색 반투명으로 겹쳐서 프레임 사이 움직임·떨림 확인<br>
+          모션 보기 중에도 숫자·<b>Q</b>/<b>E</b>로 캐릭터를 바꿀 수 있어요
+        </div>
+      </div>
+      <div class="panel">
+        <h2>🎭 고르기 판 번호 <small>게임 안 왼쪽 판과 같은 순서</small></h2>
+        <div class="gallery" id="testlist"></div>
+        <div class="empty" style="margin-top:6px">새 캐릭터는 그림 탭 '🎭 캐릭터 역할'에서 넣으면 여기 자동으로 추가돼요(다시 빌드까지 자동).</div>
+      </div>
+      <div class="panel">
+        <h2>📸 테스트 맵 기준 장면 <small>점검이 찍은 화면</small></h2>
+        <div id="testshot"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 그림 ===== -->
+<section class="tab" id="tab-art">
+  <div class="cols">
+    <div>
+      <div class="panel">
+        <h2>🖼️ 새 그림 <small>나노 바나나 → 픽셀 스내퍼</small></h2>
+        <label>이름(id) — 게임 데이터의 id 와 같게 (예: sword, fire_mage)</label>
+        <input id="a_id" placeholder="slime">
+        <label>무엇을 그릴지 (영어 권장)</label>
+        <textarea id="a_subject" placeholder="a cute green slime blob monster with big eyes, facing left"></textarea>
+        <label>생성기</label>
+        <select id="a_backend">
+          <option value="auto">자동: agy(나노 바나나) → 막히면 Codex 아스트라 6.3 라이트</option>
+          <option value="agy">agy (나노 바나나)만</option>
+          <option value="codex">Codex 아스트라 6.3 라이트만</option>
+        </select>
+        <label>화풍 참고 그림 (비우면 기준 그림)</label>
+        <select id="a_ref"><option value="">기준 그림</option></select>
+        <div class="row">
+          <div><label>크기 배율</label><input id="a_scale" type="number" step="0.1" value="1.0" title="기준 물체(26칸) 대비. 보스 2.0, 동전 0.5"></div>
+          <div><label>정렬</label><select id="a_align"><option value="bottom">발을 바닥에</option><option value="center">가운데(공중)</option></select></div>
+          <div><label>원본 한 칸(선택)</label><input id="a_ps" type="number" placeholder="자동"></div>
+        </div>
+        <label>후보 몇 장 뽑기 — 여러 장이면 아래 '후보 고르기'에서 하나 골라 넣어요 (장수만큼 구독 사용량을 써요)</label>
+        <select id="a_count"><option value="1">1장 (바로 게임에 넣기)</option><option value="2">2장</option><option value="3" selected>3장</option><option value="4">4장</option></select>
+        <div class="check"><input type="checkbox" id="a_free"> 팔레트 고정 풀기 (기본: 어둑한 21색)</div>
+        <div class="btns">
+          <button class="primary" onclick="art('gen')">생성</button>
+          <button onclick="art('repixel')" title="이미 생성된 원본을 다시 변환 (사용량 안 씀)">다시 픽셀 변환</button>
+          <button onclick="job('art',{action:'inbox'})" title="art/inbox 에 넣은 그림 변환">inbox 변환</button>
+          <button onclick="job('art',{action:'selftest'})">셀프테스트</button>
+        </div>
+        <div class="msg" id="m_art"></div>
+      </div>
+      <div class="panel">
+        <h2>🎭 캐릭터 역할 <small>그림을 게임에 넣기 — 오른쪽 그림을 누르면 골라져요</small></h2>
+        <div class="row">
+          <div><label>캐릭터(스프라이트)</label><select id="r_id" onchange="rosterPick(this.value)"></select></div>
+          <div><label>역할</label><select id="r_role" onchange="rosterRole()">
+            <option value="unit">슬롯 유닛 (3개 맞으면 소환)</option><option value="enemy">적 (무한 모드에 나옴)</option><option value="hero">주인공 (지금 영웅 대신)</option></select></div>
+        </div>
+        <label>어떤 캐릭터인지 (기본값 — 고르면 아래 숫자가 채워져요)</label>
+        <select id="r_preset" onchange="rosterPreset()"></select>
+        <div class="row">
+          <div><label>게임에 보이는 이름 (영어)</label><input id="r_name" placeholder="Elf"></div>
+          <div><label>그림이 보는 방향</label><select id="r_faces"><option value="1">오른쪽</option><option value="-1">왼쪽</option></select></div>
+        </div>
+        <div class="grid4">
+          <div><label>체력</label><input id="r_hp" type="number"></div>
+          <div><label>공격력</label><input id="r_atk" type="number"></div>
+          <div><label>이동 속도</label><input id="r_speed" type="number"></div>
+          <div><label>사거리</label><input id="r_range" type="number"></div>
+          <div><label>공격 간격(초)</label><input id="r_cooldown" type="number" step="0.05"></div>
+          <div class="r-unit"><label title="다른 유닛과의 비율. 기존: 검 40, 활 35, 방패 25, 동전 30">슬롯 등장 비율</label><input id="r_weight" type="number"></div>
+          <div class="r-enemy"><label>등장 비율</label><input id="r_pool_weight" type="number"></div>
+          <div class="r-enemy"><label>몇 라운드부터</label><input id="r_from_round" type="number"></div>
+        </div>
+        <div class="check"><input type="checkbox" id="r_ranged"> 멀리서 공격(화살 그림)</div>
+        <div class="check r-enemy"><input type="checkbox" id="r_fly"> 날아다님</div>
+        <div class="check r-enemy"><input type="checkbox" id="r_boss"> 보스 (보스 라운드에 나옴, 큰 체력바)</div>
+        <label>메모 — 어떻게 쓸 캐릭터인지 (자유롭게)</label>
+        <textarea id="r_note" placeholder="예: 빠른 검사. 초반에 잘 나오고 후반엔 약함"></textarea>
+        <div class="btns">
+          <button class="primary" onclick="rosterSave()">게임에 넣기 / 바꾸기</button>
+          <button onclick="rosterRemove()">게임에서 빼기</button>
+          <button onclick="goTest($('r_id').value)" title="테스트 맵 탭을 열어요. 게임 안 왼쪽 판에서 이 캐릭터 번호를 누르고 필드를 클릭하면 소환">🧪 테스트 맵에서 보기</button>
+        </div>
+        <div class="empty" style="margin-top:6px">저장하면 테스트 → 시뮬레이터(난이도 숫자) → 웹 빌드까지 자동으로 해요. 테스트가 실패하면 저장 전으로 되돌려요.
+          <br>유닛 종류가 늘면 슬롯 줄 맞을 확률이 떨어져서 게임이 어려워져요 — 시뮬 결과를 꼭 보세요.</div>
+        <div class="msg" id="m_roster"></div>
+        <div id="r_builtin" class="empty" style="margin-top:6px"></div>
+      </div>
+      <div class="panel">
+        <h2>📂 그림 폴더 <small>탐색기로 열기 — 게임 파일은 1칸=1픽셀이라 작아서, 보기용은 8배 사본으로</small></h2>
+        <div class="btns">
+          <button class="primary" onclick="openFolder('sprites_view')" title="out/sprites_x8 — 게임 그림을 계단 그대로 8배 키운 보기용 사본(누를 때마다 최신으로). 사진 앱에서도 선명해요">📂 캐릭터 그림 (8배 크게 보기)</button>
+          <button onclick="openFolder('sprites')" title="game/assets/sprites — 게임이 실제로 쓰는 파일(1칸=1픽셀이라 아주 작고, 사진 앱이 키우면 흐리게 보여요)">게임 원본(1배)</button>
+          <button onclick="openFolder('raw')" title="art/raw — AI 원본·8배 미리보기">원본·미리보기</button>
+          <button onclick="openFolder('candidates')" title="out/candidates — 아직 고르지 않은 그림 후보">그림 후보</button>
+          <button onclick="openFolder('candidates_anim')" title="out/candidates_anim — 아직 고르지 않은 애니메이션 후보">애니메이션 후보</button>
+        </div>
+        <div class="msg" id="m_folder"></div>
+      </div>
+      <div class="panel">
+        <h2>🎞️ 애니메이션 <small>그림 한 장 → 동작 프레임</small></h2>
+        <div class="row">
+          <div><label>캐릭터(스프라이트)</label><select id="an_id" onchange="render()"></select></div>
+          <div><label>동작</label><select id="an_action">
+            <option value="walk">걷기 (walk)</option><option value="attack">공격 (attack: 준비→충격→복귀)</option>
+            <option value="idle">대기 숨쉬기 (idle)</option><option value="hit">맞기 (hit)</option></select></div>
+        </div>
+        <div class="row">
+          <div><label>프레임 수 (AI)</label><input id="an_frames" type="number" value="4" min="2" max="8"></div>
+          <div><label>후보 몇 장 (AI, 장수만큼 사용량)</label><select id="an_count"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></div>
+        </div>
+        <div class="btns">
+          <button onclick="animJob('anim_proc',{anim_actions:$('an_action').value})" title="지금 그림에서 픽셀을 정수 칸만큼 옮겨 프레임을 만들어요. 사용량 0, 픽셀·색이 안 깨짐. 팔다리가 크게 움직이진 않아요">🧩 코드로 만들기 (사용량 0)</button>
+          <button class="primary" onclick="ask('AI 로 시트 후보 ' + $('an_count').value + '장을 만들어요. 구독 사용량을 ' + $('an_count').value + '번 써요.', ()=>{animJob('anim_gen',{anim_action:$('an_action').value,frames:$('an_frames').value,count:$('an_count').value})})">🤖 AI 시트 후보 만들기</button>
+          <button onclick="ask('이 동작 프레임을 게임에서 뺄까요? (한 장 그림 + 코드 움직임으로 돌아가요)', ()=>{animJob('anim_remove',{anim_action:$('an_action').value})})">빼기</button>
+        </div>
+        <div id="an_now" style="margin-top:8px"></div>
+        <div class="empty" style="margin-top:6px">넣은 뒤엔 🧪 테스트 맵 탭에서 <b>M</b>(모션 보기)으로 확인하세요 — 웹 빌드는 '다시 빌드'를 눌러야 반영돼요.</div>
+        <div class="msg" id="m_anim"></div>
+      </div>
+      <div class="panel">
+        <h2>📐 기준 그림 <small>픽셀 한 칸 크기·화풍 통일</small></h2>
+        <div id="stylebox" class="empty">불러오는 중…</div>
+        <label>새 기준: 게임 스프라이트에서 고르기 (오른쪽 그림을 눌러도 됨)</label>
+        <select id="st_ref"><option value="">— 고르기 —</option></select>
+        <label>또는 PC 의 그림 파일 경로</label>
+        <input id="st_path" placeholder="C:\Users\...\기준.png">
+        <div class="btns">
+          <button class="primary" onclick="job('style',{action:'set',ref:$('st_ref').value,path:$('st_path').value.trim()})">기준으로 등록</button>
+          <button onclick="job('style',{action:'audit'})">규격 검사</button>
+          <button onclick="ask('기존 스프라이트를 원본에서 전부 다시 변환할까요? (생성 사용량은 안 씀)', ()=>{job('style',{action:'restyle'})})">전부 다시 변환</button>
+        </div>
+        <div class="msg" id="m_style"></div>
+      </div>
+    </div>
+    <div>
+      <div id="pipe-art"></div>
+      <div id="pipe-style"></div>
+      <div id="pipe-roster"></div>
+      <div class="panel" id="animcandpanel" style="display:none">
+        <h2>🎞️ 애니메이션 후보 고르기 <small>움직이는 미리보기를 보고 하나 골라요</small></h2>
+        <div id="animcands"></div>
+      </div>
+      <div class="panel" id="candpanel" style="display:none">
+        <h2>🎲 후보 고르기 <small>마음에 드는 걸 눌러 게임에 넣어요 — 나머지는 지워져요</small></h2>
+        <div id="cands"></div>
+      </div>
+      <div class="panel">
+        <h2>🧩 게임 스프라이트 <small id="ledger"></small> <small>— 모두 같은 배율(2배)</small></h2>
+        <div class="gallery" id="gallery"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 효과음 ===== -->
+<section class="tab" id="tab-sfx">
+  <div class="cols">
+    <div class="panel">
+      <h2>🔊 효과음 <small>ElevenLabs</small></h2>
+      <label>이름 — 게임이 쓰는 이름: spin, line, fight, win, lose</label>
+      <input id="s_name" placeholder="spin">
+      <label>어떤 소리인지 (영어 권장)</label>
+      <textarea id="s_prompt" placeholder="short mechanical slot machine reel spin, retro arcade"></textarea>
+      <div class="row"><div><label>길이(초, 선택)</label><input id="s_dur" type="number" step="0.1" placeholder="자동"></div></div>
+      <div class="btns"><button class="primary" onclick="sfx()">생성</button></div>
+      <div class="msg" id="m_sfx"></div>
+    </div>
+    <div>
+      <div id="pipe-sfx"></div>
+      <div class="panel"><h2>🎵 게임 효과음</h2><div id="sfxlist" class="outs"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 점검·빌드 ===== -->
+<section class="tab" id="tab-check">
+  <div class="cols">
+    <div>
+      <div class="panel">
+        <h2>✅ 점검</h2>
+        <div class="btns">
+          <button class="primary" onclick="job('check',{action:'check'})">전체 점검</button>
+          <button onclick="job('check',{action:'quick'})">빠른 점검</button>
+          <button onclick="job('check',{action:'test'})">테스트만</button>
+          <button onclick="job('check',{action:'shot'})">스크린샷 비교</button>
+        </div>
+        <div class="row" style="grid-template-columns:1fr auto;align-items:end">
+          <div><label>시뮬레이터 판 수</label><input id="c_n" type="number" value="1000"></div>
+          <button onclick="job('check',{action:'sim',n:$('c_n').value})">시뮬 실행</button>
+        </div>
+        <div class="btns"><button class="danger" onclick="ask('지금 화면을 새 기준으로 저장할까요? 바뀐 부분을 눈으로 확인한 뒤에만 하세요.', ()=>{job('check',{action:'shot_update'})})">기준 화면 갱신</button></div>
+        <div class="msg" id="m_check"></div>
+      </div>
+      <div class="panel">
+        <h2>📦 빌드·기타</h2>
+        <div class="btns">
+          <button onclick="job('build',{action:'build'})">윈도우 빌드</button>
+          <button onclick="job('build',{action:'web'})">웹 빌드</button>
+          <button onclick="job('build',{action:'logs'})">튕김 로그</button>
+          <button onclick="job('build',{action:'ledger'})">에셋 장부 점검</button>
+          <button onclick="job('build',{action:'ledger_report'})">스팀 AI 고지 갱신</button>
+        </div>
+        <div class="msg" id="m_build"></div>
+      </div>
+    </div>
+    <div>
+      <div id="pipe-check"></div>
+      <div id="pipe-build"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 기록 ===== -->
+<section class="tab" id="tab-history">
+  <div class="panel">
+    <h2>🗂️ 작업 기록 <small>줄을 누르면 해당 탭에서 그 작업을 보여 줍니다</small>
+      <button style="margin-left:auto" onclick="post('/api/clear',{})">끝난 기록 지우기</button></h2>
+    <table><thead><tr><th>시각</th><th>파이프</th><th>작업</th><th>상태</th><th></th></tr></thead><tbody id="hist"></tbody></table>
+  </div>
+</section>
+
+<script>
+const PIPE_ICON = {art:"🖼️", style:"📐", roster:"🎭", sfx:"🔊", check:"✅", build:"📦"};
+const PIPE_TAB = {art:"art", style:"art", roster:"art", sfx:"sfx", check:"check", build:"check"};
+const ST_KO = {queued:"대기", running:"진행 중", ok:"완료", fail:"실패", canceled:"취소"};
+let S = null, pinned = {}, refsLoaded = "", gameLoaded = null;
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $ = id => document.getElementById(id);
+
+// ----- 탭 -----
+function showTab(t){
+  if(!$("tab-" + t)) t = "game";
+  document.querySelectorAll(".tab").forEach(e => e.classList.toggle("on", e.id === "tab-" + t));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  if(location.hash !== "#" + t) history.replaceState(null, "", "#" + t);
+  if(t === "test" && typeof loadTest === "function") loadTest();
+  else if(typeof testLoaded !== "undefined" && testLoaded && $("testscreen")){ $("testscreen").innerHTML = ""; testLoaded = null; } // 다른 탭이면 꺼서 소리·CPU 아끼기
+}
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+showTab(location.hash.slice(1) || "game");
+
+// ----- 작업 -----
+async function post(url, body){
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json","X-Harness":"1"}, body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>({error:"응답 오류"}));
+  if(!r.ok) throw new Error(j.error || r.status);
+  refresh();
+  return j;
+}
+// 확인 상자: 브라우저 기본 confirm() 은 앱 안 브라우저 창에서 자동 '취소'라 버튼이 먹통이 됨 → 페이지 안에 직접 그린다
+let askCb = null;
+function ask(msg, fn){
+  askCb = fn;
+  $("ask_msg").textContent = msg;
+  $("askbox").style.display = "flex";
+  $("ask_ok").focus();
+}
+function askDone(ok){
+  $("askbox").style.display = "none";
+  const f = askCb; askCb = null;
+  if(ok && f) f();
+}
+async function openFolder(folder){
+  const m = $("m_folder");
+  try{ const r = await post("/api/open", {folder}); m.className = "msg ok"; m.textContent = "열었어요: " + r.path; }
+  catch(e){ m.className = "msg err"; m.textContent = e.message; }
+}
+async function job(pipe, params){
+  const gameTab = $("tab-game").classList.contains("on") && pipe === "build";
+  const m = gameTab ? $("m_game") : $("m_" + pipe);
+  try{
+    const r = await post("/api/job", {pipe, params});
+    pinned[pipe] = r.id;
+    m.className = "msg ok"; m.textContent = "작업을 넣었어요 (" + r.id + ")";
+  }catch(e){ m.className = "msg err"; m.textContent = e.message; }
+}
+function art(action){
+  job("art", {action, id:$("a_id").value.trim(), subject:$("a_subject").value.trim(), backend:$("a_backend").value,
+    ref:$("a_ref").value, scale:$("a_scale").value, align:$("a_align").value, pixel_size:$("a_ps").value, count:$("a_count").value,
+    free_colors:$("a_free").checked});
+}
+// ----- 애니메이션 -----
+function animJob(action, extra){
+  const id = $("an_id").value;
+  if(!id){ $("m_anim").className = "msg err"; $("m_anim").textContent = "캐릭터를 골라 주세요"; return; }
+  job("art", Object.assign({action, id}, extra));
+}
+function renderAnim(){
+  const A = S.assets, key = A.sprites.join(",");
+  if(key !== window._akey){
+    const cur = $("an_id").value;
+    const base = A.sprites.filter(s => !/_(idle|walk|attack|hit)$/.test(s));
+    $("an_id").innerHTML = base.map(s => `<option>${esc(s)}</option>`).join("");
+    if(cur) $("an_id").value = cur; window._akey = key;
+  }
+  const id = $("an_id").value, mine = (A.anims || {})[id] || {};
+  const cs = A.anim_cands || [];
+  const sig = JSON.stringify([id, mine, cs]);
+  if(sig === window._asig) return;   // 바뀐 게 없으면 다시 그리지 않음(움직이는 미리보기가 처음부터 다시 도는 것 방지)
+  window._asig = sig; window._anT = Date.now();
+  $("an_now").innerHTML = Object.keys(mine).length ? Object.entries(mine).map(([a,v]) => `<div class="spr" style="display:inline-block;margin:0 6px 6px 0"><img src="/f/art/raw/${encodeURIComponent(id)}_${a}.preview.png?t=${window._anT||0}" style="width:auto;height:auto;max-width:100%;max-height:none"><b>${esc(a)}</b> ${v.frames}프레임 · ${v.source==="ai"?"AI":"코드"}</div>`).join("")
+    : `<div class="empty">${esc(id||"")} 은 아직 프레임이 없어요 — 한 장 그림 + 코드 움직임으로 보여요.</div>`;
+  $("animcandpanel").style.display = cs.length ? "" : "none";
+  $("animcands").innerHTML = cs.map(c => `<div><b>${esc(c.id)} · ${esc(c.action)}</b> <small class="empty">${c.frames}프레임</small>
+    <button style="float:right" onclick="ask('후보를 모두 버릴까요?', ()=>{job('art',{action:'anim_discard',id:'${esc(c.id)}',anim_action:'${esc(c.action)}'})})">모두 버리기</button>
+    <div class="cand">${c.cands.map(k => `<div class="spr" style="max-width:100%" title="${esc((k.notes||[]).join(' / '))}" onclick="ask('후보 ${k.k}번을 게임에 넣을까요?', ()=>{job('art',{action:'anim_pick',id:'${esc(c.id)}',anim_action:'${esc(c.action)}',k:${k.k}})})">
+      <img src="/f/out/candidates_anim/${encodeURIComponent(c.dir)}/c${k.k}.gif?t=${c.t}" style="width:auto;height:auto;max-width:none;max-height:none"><br>
+      <div style="overflow-x:auto"><img src="/f/out/candidates_anim/${encodeURIComponent(c.dir)}/c${k.k}.preview.png?t=${c.t}" style="width:auto;height:auto;max-width:none;max-height:none;margin:0"></div>
+      후보 ${k.k}번 — 색 비슷함 ${k.sim}${(k.problems||[]).length ? ` <span style="color:#f0a0a0">⚠ ${esc(k.problems.join("; "))}</span>` : ""} — 이걸로</div>`).join("") || `<div class="empty">쓸 만한 후보가 없어요(프레임 나누기 실패) — 작업 기록의 로그를 보세요.</div>`}</div></div>`).join("");
+}
+
+// ----- 캐릭터 역할 -----
+let rosterSel = "";
+function R0(){ return (S && S.assets.roster) || {}; }
+function roleOf(id){
+  const R = R0(), e = (R.entries||[]).find(x => x.id === id);
+  if(e) return [e.role, (R.roles||{})[e.role] + (e.role==="unit" ? " · 비율 " + e.weight : "")];
+  const b = (R.builtin||{})[id];
+  if(b) return [b, ({unit:"슬롯 유닛",enemy:"적",hero:"주인공"})[b] + " (기본)"];
+  return ["", "안 쓰임"];
+}
+const R_FIELDS = ["hp","atk","speed","range","cooldown","weight","pool_weight","from_round"];
+function rosterFill(v){
+  for(const k of R_FIELDS) if(v[k] !== undefined) $("r_"+k).value = v[k];
+  $("r_ranged").checked = !!v.ranged; $("r_fly").checked = !!v.fly; $("r_boss").checked = !!v.boss;
+}
+function rosterRole(keepPreset){
+  const R = R0(), role = $("r_role").value, ps = (R.presets||{})[role] || {};
+  const cur = $("r_preset").value;
+  $("r_preset").innerHTML = Object.entries(ps).map(([k,v]) => `<option value="${esc(k)}">${esc(v.label)}</option>`).join("");
+  if(keepPreset && ps[cur]) $("r_preset").value = cur;
+  document.querySelectorAll(".r-unit").forEach(e => e.style.display = role==="unit" ? "" : "none");
+  document.querySelectorAll(".r-enemy").forEach(e => e.style.display = role==="enemy" ? "" : "none");
+  if(!keepPreset) rosterPreset();
+}
+function rosterPreset(){
+  const R = R0(), p = ((R.presets||{})[$("r_role").value]||{})[$("r_preset").value];
+  if(p) rosterFill(p);
+  $("r_faces").value = $("r_role").value === "enemy" ? "-1" : "1";
+}
+function rosterPick(id){
+  rosterSel = id; if($("r_id").value !== id) $("r_id").value = id;
+  const e = (R0().entries||[]).find(x => x.id === id);
+  if(e){
+    $("r_role").value = e.role; rosterRole(true); $("r_preset").value = e.preset;
+    rosterFill(e); $("r_name").value = e.name || ""; $("r_note").value = e.note || ""; $("r_faces").value = String(e.faces ?? 1);
+  }else{
+    $("r_name").value = id ? id.replace(/_/g," ").replace(/\b\w/g, c => c.toUpperCase()) : ""; $("r_note").value = "";
+    rosterRole();
+  }
+  const b = (R0().builtin||{})[id];
+  $("m_roster").className = "msg"; $("m_roster").textContent = b ? `'${id}' 는 기본 데이터(data/*.lua)에 있는 캐릭터라 여기서는 못 바꿔요.` : "";
+  render();
+}
+function rosterSave(){
+  const p = {id:$("r_id").value, role:$("r_role").value, preset:$("r_preset").value, name:$("r_name").value.trim(),
+    note:$("r_note").value, faces:$("r_faces").value, ranged:$("r_ranged").checked};
+  if(p.role === "enemy"){ p.fly = $("r_fly").checked; p.boss = $("r_boss").checked; }
+  for(const k of R_FIELDS){ const v = $("r_"+k).value; if(v !== "") p[k] = v; }
+  job("roster", p);
+}
+function goTest(id){
+  showTab("test");
+  const i = (S.assets.sandbox_list || []).findIndex(c => c.id === id);
+  const m = $("test_hint");
+  if(i >= 0) m.innerHTML = `<b style="color:#f0d890">게임 안에서 숫자 ${i+1} 을 누르면 ${esc(id)} 가 골라져요</b>`;
+  else if(id) m.innerHTML = `<b style="color:#f0a0a0">${esc(id)} 는 아직 게임에 안 넣었어요 — 먼저 '게임에 넣기'</b>`;
+}
+function rosterRemove(){
+  const id = $("r_id").value;
+  if(id) ask(`'${id}' 를 게임에서 뺄까요? (그림 파일은 그대로)`, () => job("roster", {action:"remove", id}));
+}
+function renderRoster(){
+  const R = R0(), A = S.assets, key = A.sprites.join(",");
+  if(key !== window._rkey){
+    const cur = $("r_id").value;
+    $("r_id").innerHTML = `<option value="">— 고르기 —</option>` + A.sprites.map(s => `<option>${esc(s)}</option>`).join("");
+    $("r_id").value = cur; window._rkey = key;
+    if(!$("r_preset").options.length) rosterRole();
+  }
+  const ents = R.entries || [];
+  $("r_builtin").innerHTML = ents.length ? "게임에 넣은 캐릭터: " + ents.map(e => `<b>${esc(e.id)}</b>(${esc(R.roles[e.role])})${e.note ? " — " + esc(e.note) : ""}`).join(" · ") : "아직 여기서 넣은 캐릭터가 없어요.";
+}
+function sfx(){ job("sfx", {name:$("s_name").value.trim(), prompt:$("s_prompt").value.trim(), dur:$("s_dur").value}); }
+function cancel(id){ post("/api/cancel", {id}).catch(e=>alert(e.message)); }
+
+// ----- 게임 화면 -----
+let variant = localStorage.getItem("variant") || "field";
+function pickVariant(v){ variant = v; localStorage.setItem("variant", v); gameLoaded = null; render(); }
+function renderVariants(){
+  const vs = S.assets.variants || [];
+  if(!vs.length){ $("variants").innerHTML = `<div class="empty">화면 목록이 없어요 — '📷 미리보기 다시 찍기'를 누르세요.</div>`; return; }
+  if(!vs.find(v => v.id === variant)) variant = vs[0].id;
+  const key = JSON.stringify(vs.map(v => [v.id, v.web, v.thumb])) + variant;
+  if(key === window._vkey) return;
+  window._vkey = key;
+  $("variants").innerHTML = vs.map(v => `<div class="variant ${v.id===variant?"on":""}" onclick="pickVariant('${esc(v.id)}')">
+      ${v.thumb ? `<img src="/f/out/variants/${encodeURIComponent(v.id)}.png?t=${v.thumb}">` : `<img>`}
+      <b>${v.id===variant?"▶ ":""}${esc(v.name)}</b><span>${esc(v.desc)}</span>
+      ${v.web ? "" : `<span class="nobuild">웹 빌드 없음 — 다시 빌드 필요</span>`}</div>`).join("");
+}
+function loadGame(force){
+  if(!S) return;
+  renderVariants();
+  const v = (S.assets.variants || []).find(x => x.id === variant);
+  if(!v || !v.web){
+    if(gameLoaded !== "none:" + variant){
+      $("screen").innerHTML = `<div class="empty-screen"><div style="font-size:40px">🎮</div>
+        <div>이 화면은 아직 웹 빌드가 없어요. 아래 <b>🔄 최신 코드로 다시 빌드</b>를 누르면 여기서 바로 플레이할 수 있어요.</div></div>`;
+      gameLoaded = "none:" + variant;
+    }
+    return;
+  }
+  const stampKey = variant + "@" + v.web;
+  if(force || gameLoaded !== stampKey){
+    $("screen").innerHTML = `<iframe id="gameframe" src="/f/out/web/${encodeURIComponent(variant)}/index.html?t=${encodeURIComponent(v.web)}-${Date.now()}" allow="autoplay; fullscreen"></iframe>`;
+    gameLoaded = stampKey;
+    $("gameframe").addEventListener("load", () => $("gameframe").focus());
+  }
+}
+
+// ----- 테스트 맵 -----
+var testView = localStorage.getItem("testView") || "test", testLoaded = null;
+function pickTestView(v){ testView = v; localStorage.setItem("testView", v); testLoaded = null; loadTest(); }
+function loadTest(force){
+  if(!S) return;
+  $("tz_field").classList.toggle("primary", testView === "test");
+  $("tz_zoom").classList.toggle("primary", testView === "test_zoom");
+  const t = (S.assets.testweb || {})[testView];
+  $("test_time").textContent = t ? "빌드 " + t : "";
+  if(!$("tab-test").classList.contains("on")){ return; }  // 탭을 열 때만 게임을 켠다(가볍게)
+  if(!t){
+    if(testLoaded !== "none"){ $("testscreen").innerHTML = `<div class="empty-screen"><div style="font-size:40px">🧪</div><div>테스트 맵 웹 빌드가 없어요. <b>🔄 최신 코드로 다시 빌드</b>를 누르세요.</div></div>`; testLoaded = "none"; }
+    return;
+  }
+  const key = testView + "@" + t;
+  if(force || testLoaded !== key){
+    $("testscreen").innerHTML = `<iframe id="testframe" src="/f/out/web/${testView}/index.html?t=${encodeURIComponent(t)}-${Date.now()}" allow="autoplay; fullscreen"></iframe>`;
+    testLoaded = key;
+    $("testframe").addEventListener("load", () => $("testframe").focus());
+  }
+}
+function renderTest(){
+  const L = S.assets.sandbox_list || [], stamp = Date.now();
+  const key = JSON.stringify(L) + S.assets.sprites.join(",");
+  if(key !== window._tkey){
+    $("testlist").innerHTML = L.map((c,i) => { const sz = S.assets.sizes[c.id] || [32,32];
+      return `<div class="spr" title="${esc(c.note||"")}"><img src="/f/game/assets/sprites/${encodeURIComponent(c.id)}.png?t=${stamp}" style="width:${sz[0]*2}px;height:${sz[1]*2}px"><b>${i+1}</b> ${esc(c.id)}<br><span class="role ${c.team==="ally"?"unit":"enemy"}">${c.team==="ally"?"아군":"적"}</span></div>`; }).join("");
+    window._tkey = key;
+  }
+  const sh = (S.assets.shots || []).includes("sandbox.png");
+  const shotImg = n => (S.assets.shots || []).includes(n + ".png") ? `<img src="/f/out/shots/${n}.png?t=${encodeURIComponent(S.assets.web_time||"")}" style="width:100%;image-rendering:pixelated;margin-bottom:6px">` : "";
+  $("testshot").innerHTML = (shotImg("sandbox") + shotImg("motion")) || `<div class="empty">아직 없음 — 점검을 돌리면 생겨요.</div>`;
+  loadTest();
+}
+
+function outHtml(rel, stamp){
+  const url = "/f/" + rel.split("/").map(encodeURIComponent).join("/") + "?t=" + encodeURIComponent(stamp||"");
+  const name = esc(rel.split("/").pop());
+  if(/\.(png|jpg|jpeg|webp|gif)$/i.test(rel)) return `<div class="out"><a href="${url}" target="_blank"><img src="${url}"></a>${name}</div>`;
+  if(/\.(ogg|wav|mp3)$/i.test(rel)) return `<div class="out"><audio controls src="${url}"></audio>${name}</div>`;
+  return `<div class="out"><a href="${url}" target="_blank">${name}</a></div>`;
+}
+
+function pipeCard(key, info, jobs){
+  let j = null;
+  if(pinned[key]) j = jobs.find(x => x.id === pinned[key]);
+  const mine = jobs.filter(x => x.pipe === key);
+  if(!j) j = mine.find(x => x.status === "running") || mine[0];
+  if(!j) return `<div class="pipe"><div class="pipe-head"><b>${PIPE_ICON[key]} ${esc(info.name)}</b><span class="sub"></span><span class="badge b-idle">쉬는 중</span></div><div class="empty">아직 실행한 작업이 없어요.</div></div>`;
+  const stages = Object.entries(j.stages).map(([n,s]) =>
+    `<div class="stage s-${esc(s.status)}"><div class="nm"><span class="dot"></span>${esc(n)}</div><div class="dt">${esc(s.detail || ({pending:"대기",run:"진행 중",ok:"완료",warn:"주의",fail:"실패",skip:"건너뜀"}[s.status]||""))}</div></div>`).join("");
+  const outs = j.outputs.length ? `<div class="outs">${j.outputs.map(o => outHtml(o, j.ended || j.started)).join("")}</div>` : "";
+  const extra = info.waiting ? ` · 대기 ${info.waiting}개` : "";
+  return `<div class="pipe">
+    <div class="pipe-head"><b>${PIPE_ICON[key]} ${esc(info.name)}</b>
+      <span class="sub">${esc(j.title)} · ${esc(j.started || j.created)}${j.ended ? " → " + esc(j.ended) : ""}${extra}</span>
+      <span class="badge b-${esc(j.status)}">${ST_KO[j.status] || esc(j.status)}</span>
+      ${j.terminal ? `<span class="badge b-idle">터미널</span>` : ""}
+      ${(!j.terminal && (j.status==="running"||j.status==="queued")) ? `<button class="danger" onclick="cancel('${j.id}')">취소</button>` : ""}
+    </div>
+    <div class="stages">${stages}</div>
+    ${outs}
+    <pre class="log" data-k="${key}">${esc(j.log.join("\n")) || "(로그 없음)"}</pre></div>`;
+}
+
+function render(){
+  if(!S) return;
+  $("clock").textContent = "갱신 " + S.time;
+  const h = S.health;
+  $("health").innerHTML = Object.entries(h.ok || {}).map(([k,v]) => {
+    const note = (h.notes || {})[k];
+    const cls = note ? "warn" : (v ? "ok" : "no");
+    return `<span class="chip ${cls}" title="${esc(note||"")}">${v ? (note ? "⚠" : "●") : "○"} ${esc(k)}</span>`;
+  }).join("");
+
+  // 탭에 진행 중 표시
+  document.querySelectorAll("#nav button").forEach(b => {
+    const busy = S.jobs.some(j => j.status === "running" && (PIPE_TAB[j.pipe] === b.dataset.tab ||
+      (b.dataset.tab === "game" && j.pipe === "build" && /웹 빌드|창으로/.test(j.title))));
+    b.innerHTML = esc(b.dataset.label) + (busy ? '<span class="run"></span>' : "");
+  });
+
+  // 파이프 카드 (로그 스크롤 유지)
+  const scroll = {};
+  document.querySelectorAll("pre.log").forEach(p => { scroll[p.closest("[id^=pipe-]").id] = (p.scrollTop + p.clientHeight >= p.scrollHeight - 4) ? -1 : p.scrollTop; });
+  for(const k of Object.keys(S.pipes)){
+    const el = $("pipe-" + k); if(el) el.innerHTML = pipeCard(k, S.pipes[k], S.jobs);
+  }
+  const gameJobs = S.jobs.filter(j => j.pipe === "check" || (j.pipe === "build" && /웹|창으로/.test(j.title)));
+  $("pipe-game").innerHTML = gameJobs.length ? pipeCard(gameJobs[0].pipe, {name: gameJobs[0].pipe === "check" ? "최근 테스트" : "게임 빌드"}, [gameJobs[0]]) : "";
+  document.querySelectorAll("pre.log").forEach(p => { const s = scroll[p.closest("[id^=pipe-]").id]; p.scrollTop = (s === undefined || s === -1) ? p.scrollHeight : s; });
+
+  // 기록
+  $("hist").innerHTML = S.jobs.map(j => `<tr class="click ${pinned[j.pipe]===j.id?"sel":""}" onclick="pinned['${j.pipe}']='${j.id}';showTab('${PIPE_TAB[j.pipe]}');render()">
+    <td>${esc(j.created)}</td><td>${PIPE_ICON[j.pipe]} ${esc(S.pipes[j.pipe].name)}</td><td>${esc(j.title)}</td>
+    <td><span class="badge b-${esc(j.status)}">${ST_KO[j.status]||esc(j.status)}</span></td>
+    <td>${j.terminal ? "터미널" : ((j.status==="running"||j.status==="queued") ? `<button class="danger" onclick="event.stopPropagation();cancel('${j.id}')">취소</button>` : "")}</td></tr>`).join("")
+    || `<tr><td colspan="5" class="empty">기록 없음</td></tr>`;
+
+  const A = S.assets;
+  const stamp = encodeURIComponent(S.time.slice(0,5));
+  // 게임: 웹 빌드가 새로 끝나면 자동으로 다시 띄움
+  loadGame(false);
+  if(A.replay !== window._replay){
+    window._replay = A.replay;
+    $("replay").innerHTML = A.replay ? `<img src="/f/out/replay.gif?t=${encodeURIComponent(A.replay)}" style="width:100%;max-width:1280px;image-rendering:pixelated;border-radius:6px;display:block">`
+      : `<div class="empty">아직 녹화가 없어요. '지금 녹화'를 누르거나 점검을 돌리면 생겨요.</div>`;
+    $("replay_time").textContent = A.replay ? "녹화 " + A.replay + " · Claude 가 테스트할 때마다 갱신" : "";
+  }
+  $("shots").innerHTML = A.shots.length ? A.shots.map(f => `<div><div class="empty">${esc(f)}</div><img src="/f/out/shots/${encodeURIComponent(f)}?t=${stamp}"></div>`).join("")
+    : `<div class="empty">점검을 한 번 돌리면 생겨요.</div>`;
+  const sm = A.sim;
+  $("sim").innerHTML = sm ? `<div>판 수 ${sm.runs} · <b>승률 ${(sm.win_rate*100).toFixed(1)}%</b></div>` +
+    sm.reached.map((r,i) => `<div class="bar"><span>웨이브 ${i+1}</span><div class="track"><div class="fill" style="width:${r/sm.runs*100}%"></div></div><span>${(r/sm.runs*100).toFixed(0)}% 도달</span></div>
+      <div class="bar"><span></span><div class="track"><div class="fill lost" style="width:${sm.lost[i]/sm.runs*100}%"></div></div><span>${(sm.lost[i]/sm.runs*100).toFixed(0)}% 탈락</span></div>`).join("")
+    : `<div class="empty">아직 없음 — 점검·빌드 탭에서 '시뮬 실행'.</div>`;
+
+  renderTest();
+  renderAnim();
+  // 그림 후보
+  const cs = A.candidates || [];
+  $("candpanel").style.display = cs.length ? "" : "none";
+  $("cands").innerHTML = cs.map(c => `<div><b>${esc(c.id)}</b> <small class="empty">${c.exists ? "— 고르면 지금 그림을 바꿔요" : "— 새 그림"}</small>
+    <button style="float:right" onclick="ask('${esc(c.id)} 후보를 모두 버릴까요?', ()=>{job('art',{action:'discard',id:'${esc(c.id)}'})})">모두 버리기</button>
+    <div class="cand">${c.ks.map(k => `<div class="spr" title="이걸로 게임에 넣기" onclick="ask('${esc(c.id)} 후보 ${k}번을 게임에 넣을까요?', ()=>{job('art',{action:'pick',id:'${esc(c.id)}',k:${k}})})">
+      <img src="/f/out/candidates/${encodeURIComponent(c.id)}/c${k}.preview.png?t=${c.t}">후보 ${k}번 — 이걸로</div>`).join("")}</div></div>`).join("");
+  // 그림
+  renderRoster();
+  $("ledger").textContent = `장부 ${A.ledger_count}건`;
+  $("gallery").innerHTML = A.sprites.map(s => { const sz = A.sizes[s] || [32,32];
+    const rl = roleOf(s);
+    return `<div class="spr ${s===rosterSel?"sel":""}" title="눌러서 고르기(캐릭터 역할·참고 그림·기준 후보)" onclick="$('a_ref').value='${esc(s)}';$('st_ref').value='${esc(s)}';$('a_id').value='${esc(s)}';rosterPick('${esc(s)}')"><img src="/f/game/assets/sprites/${encodeURIComponent(s)}.png?t=${stamp}" style="width:${sz[0]*2}px;height:${sz[1]*2}px">${esc(s)}<br>${sz.join("x")}<br><span class="role ${rl[0]}">${esc(rl[1])}</span></div>`; }).join("")
+    || `<div class="empty">스프라이트가 아직 없어요.</div>`;
+  const key = A.sprites.join(",");
+  if(key !== refsLoaded){
+    for(const [sel, first] of [["a_ref","기준 그림"],["st_ref","— 고르기 —"]]){
+      const cur = $(sel).value;
+      $(sel).innerHTML = `<option value="">${first}</option>` + A.sprites.map(s => `<option>${esc(s)}</option>`).join("");
+      $(sel).value = cur;
+    }
+    refsLoaded = key;
+  }
+  const st = A.style;
+  $("stylebox").innerHTML = st ? `${st.has_ref ? `<img src="/f/art/style_ref_x8.png?t=${encodeURIComponent(st.source||"")}" style="width:96px;image-rendering:pixelated;float:right;border:1px solid var(--line);border-radius:6px">` : ""}
+      <div>원본: <b>${esc(st.source||"?")}</b></div><div>픽셀 한 칸 = 게임 1픽셀 (모든 그림 공통)</div>
+      <div>배율 1.0 물체 = <b>${st.object_cells}칸</b></div><div class="empty">${esc(st.note||st.how||"")}</div><div style="clear:both"></div>`
+    : `아직 기준 그림이 없어요.`;
+
+  // 효과음
+  $("sfxlist").innerHTML = A.sfx.length ? A.sfx.map(f => outHtml("game/assets/sfx/" + f, S.time.slice(0,5))).join("") : `<div class="empty">효과음 없음</div>`;
+}
+
+async function refresh(){
+  try{ S = await (await fetch("/api/state")).json(); render(); }
+  catch(e){ $("clock").textContent = "서버 연결 끊김 — python tools/ui.py 를 다시 실행하세요"; }
+}
+refresh(); setInterval(refresh, 1000);
+</script>
+<div id="askbox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;align-items:center;justify-content:center" onclick="if(event.target===this)askDone(false)">
+  <div class="panel" style="max-width:420px;margin:0">
+    <div id="ask_msg" style="margin-bottom:12px;line-height:1.5"></div>
+    <div class="btns"><button class="primary" id="ask_ok" onclick="askDone(true)">확인</button><button onclick="askDone(false)">취소</button></div>
+  </div>
+</div>
+</body>
+</html>

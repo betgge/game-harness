@@ -1,0 +1,14 @@
+.env
+out/
+dist/
+art/raw/
+art/raw_sfx/
+art/inbox/done/
+__pycache__/
+*.pyc
+tools/web/node_modules/
+.DS_Store
+*.love
+.claude/settings.local.json
+.venv/
+venv/

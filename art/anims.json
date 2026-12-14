@@ -1,0 +1,120 @@
+{
+ "elf": {
+  "idle": {
+   "frames": 2,
+   "fps": 2,
+   "w": 46,
+   "h": 33,
+   "source": "proc"
+  },
+  "walk": {
+   "frames": 4,
+   "fps": 8,
+   "w": 48,
+   "h": 33,
+   "source": "ai"
+  },
+  "hit": {
+   "frames": 1,
+   "fps": 0,
+   "w": 46,
+   "h": 33,
+   "source": "proc"
+  },
+  "attack": {
+   "frames": 4,
+   "fps": 0,
+   "w": 50,
+   "h": 41,
+   "source": "ai"
+  }
+ },
+ "shield": {
+  "attack": {
+   "frames": 6,
+   "fps": 10,
+   "w": 38,
+   "h": 25,
+   "source": "import"
+  },
+  "slam": {
+   "frames": 6,
+   "fps": 10,
+   "w": 40,
+   "h": 30,
+   "source": "import"
+  },
+  "dash": {
+   "frames": 6,
+   "fps": 10,
+   "w": 42,
+   "h": 26,
+   "source": "import"
+  },
+  "guard": {
+   "frames": 6,
+   "fps": 10,
+   "w": 32,
+   "h": 25,
+   "source": "import"
+  }
+ },
+ "bow": {
+  "aimed": {
+   "frames": 6,
+   "fps": 10,
+   "w": 36,
+   "h": 27,
+   "source": "import"
+  },
+  "volley": {
+   "frames": 6,
+   "fps": 10,
+   "w": 50,
+   "h": 27,
+   "source": "import"
+  },
+  "leap": {
+   "frames": 6,
+   "fps": 10,
+   "w": 34,
+   "h": 31,
+   "source": "import"
+  },
+  "pierce": {
+   "frames": 6,
+   "fps": 10,
+   "w": 50,
+   "h": 28,
+   "source": "import"
+  },
+  "b_fire": {
+   "frames": 12,
+   "fps": 10,
+   "w": 88,
+   "h": 26,
+   "source": "import"
+  },
+  "b_spread": {
+   "frames": 12,
+   "fps": 10,
+   "w": 84,
+   "h": 29,
+   "source": "import"
+  },
+  "b_beam": {
+   "frames": 12,
+   "fps": 10,
+   "w": 84,
+   "h": 26,
+   "source": "import"
+  },
+  "b_rain": {
+   "frames": 12,
+   "fps": 10,
+   "w": 82,
+   "h": 45,
+   "source": "import"
+  }
+ }
+}

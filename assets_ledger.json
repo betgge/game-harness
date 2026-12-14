@@ -1,0 +1,238 @@
+{
+  "entries": [
+    {
+      "path": "game/assets/sfx/spin.ogg",
+      "source": "self",
+      "license": "직접 만든 시험음(교체 예정)",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 beep.wav",
+      "date": "2026-12-13"
+    },
+    {
+      "path": "game/assets/sprites/bat.png",
+      "source": "ai:Codex (gpt-6.3-astra, effort low)",
+      "license": "AI 생성 후 픽셀 변환(Pixel Snapper)",
+      "prompt": "A large square image (about 1024x1024) of a retro pixel-art game sprite: a purple bat monster with spread wings and fangs, flying, facing left. Chunky pixel art where every art pixel is a uniform square block of about 45px; the subject is about 16 blocks tall or wide (bigger subject = more blocks, never bigger blocks), single subject centered, full body visible, bold dark outline one block thick, flat shading with 2-3 tones per color, limited palette, no anti-aliasing, no gradients, no text, no ground shadow, flat solid pure magenta (#FF00FF) background.",
+      "tool_detail": "",
+      "note": "",
+      "date": "2026-12-13"
+    },
+    {
+      "path": "game/assets/sprites/bow.png",
+      "source": "ai:Codex (gpt-6.3-astra, effort low)",
+      "license": "AI 생성 후 픽셀 변환(Pixel Snapper)",
+      "prompt": "A large square image (about 1024x1024) of a retro pixel-art game sprite: a small archer in a green hood holding a wooden bow, full body, standing, facing right. Chunky pixel art where every art pixel is a uniform square block of about 37px; the subject is about 21 blocks tall or wide (bigger subject = more blocks, never bigger blocks), single subject centered, full body visible, bold dark outline one block thick, flat shading with 2-3 tones per color, limited palette, no anti-aliasing, no gradients, no text, no ground shadow, flat solid pure magenta (#FF00FF) background.",
+      "tool_detail": "",
+      "note": "",
+      "date": "2026-12-13"
+    },
+    {
+      "path": "game/assets/sprites/bow_aimed.png",
+      "source": "user",
+      "license": "사용자가 준 동작 시트에서 변환(Pixel Snapper)",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 art/inbox_sheets/bow_sheet.webp 의 'aimed' 줄 — 생성 도구·출처는 사용자 확인 필요(스팀 AI 고지)",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/bow_b_beam.png",
+      "source": "user",
+      "license": "사용자가 준 동작 시트에서 변환(Pixel Snapper)",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 art/inbox_sheets/bow_sheet2.webp 의 'b_beam' 줄 — 생성 도구·출처는 사용자 확인 필요(스팀 AI 고지)",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/bow_b_fire.png",
+      "source": "user",
+      "license": "사용자가 준 동작 시트에서 변환(Pixel Snapper)",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 art/inbox_sheets/bow_sheet2.webp 의 'b_fire' 줄 — 생성 도구·출처는 사용자 확인 필요(스팀 AI 고지)",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/bow_b_rain.png",
+      "source": "user",
+      "license": "사용자가 준 동작 시트에서 변환(Pixel Snapper)",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 art/inbox_sheets/bow_sheet2.webp 의 'b_rain' 줄 — 생성 도구·출처는 사용자 확인 필요(스팀 AI 고지)",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/bow_b_spread.png",
+      "source": "user",
+      "license": "사용자가 준 동작 시트에서 변환(Pixel Snapper)",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 art/inbox_sheets/bow_sheet2.webp 의 'b_spread' 줄 — 생성 도구·출처는 사용자 확인 필요(스팀 AI 고지)",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/bow_leap.png",
+      "source": "user",
+      "license": "사용자가 준 동작 시트에서 변환(Pixel Snapper)",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 art/inbox_sheets/bow_sheet.webp 의 'leap' 줄 — 생성 도구·출처는 사용자 확인 필요(스팀 AI 고지)",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/bow_pierce.png",
+      "source": "user",
+      "license": "사용자가 준 동작 시트에서 변환(Pixel Snapper)",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 art/inbox_sheets/bow_sheet.webp 의 'pierce' 줄 — 생성 도구·출처는 사용자 확인 필요(스팀 AI 고지)",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/bow_volley.png",
+      "source": "user",
+      "license": "사용자가 준 동작 시트에서 변환(Pixel Snapper)",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 art/inbox_sheets/bow_sheet.webp 의 'volley' 줄 — 생성 도구·출처는 사용자 확인 필요(스팀 AI 고지)",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/coin.png",
+      "source": "ai:Codex (gpt-6.3-astra, effort low)",
+      "license": "AI 생성 후 픽셀 변환(Pixel Snapper)",
+      "prompt": "A large square image (about 1024x1024) of a retro pixel-art game sprite: a single shiny gold coin with a star emblem. Chunky pixel art where every art pixel is a uniform square block of about 56px; the subject is about 12 blocks tall or wide (bigger subject = more blocks, never bigger blocks), single subject centered, full body visible, bold dark outline one block thick, flat shading with 2-3 tones per color, limited palette, no anti-aliasing, no gradients, no text, no ground shadow, flat solid pure magenta (#FF00FF) background.",
+      "tool_detail": "",
+      "note": "",
+      "date": "2026-12-13"
+    },
+    {
+      "path": "game/assets/sprites/elf.png",
+      "source": "self",
+      "license": "",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 art/raw/elf.raw.png",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/elf_attack.png",
+      "source": "ai:codex",
+      "license": "AI 생성 시트 후 픽셀 변환(Pixel Snapper)",
+      "prompt": "A wide horizontal sprite sheet strip of exactly 4 animation frames of the SAME character shown in the reference image (elf): a 4-frame overhead sword slash where the WHOLE ARM swings the weapon (not just the sword rotating): frame 1 wind-up, arm raised high above the head with the sword pulled back behind the head, body leaning back; frame 2 the slash, arm swung forward and down at full extension, body lunging forward, with a curved white motion smear arc behind the blade; frame 3 follow-through, arm low with the sword pointing down-forward; frame 4 recovery back toward the ready pose. The weapon is a STRAIGHT sword: blade drawn as a perfectly regular pixel staircase (never wobbly or curved), two-tone blade (white edge and light grey side), one-block dark outline, clear crossguard, grip and pommel. The 4 frames are in ONE row, left to right, evenly spaced, separated by wide empty background gaps (at least 8 blocks), each frame the same scale with feet on the same baseline, facing right. Chunky pixel art that matches the reference exactly: same block size, same colors, same dark outline one block thick, same proportions; every art pixel is a uniform square block of about 6px and the character is about 30 blocks tall in every frame. No anti-aliasing, no gradients, no text, no numbers, no grid lines, no ground shadow, flat solid pure magenta (#FF00FF) background.",
+      "tool_detail": "",
+      "note": "tools/anim.py gen — 후보 1번",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/elf_hit.png",
+      "source": "self",
+      "license": "코드로 만든 프레임(원본 그림에서 파생)",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "tools/anim.py proc — 원본 elf.png",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/elf_idle.png",
+      "source": "self",
+      "license": "코드로 만든 프레임(원본 그림에서 파생)",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "tools/anim.py proc — 원본 elf.png",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/elf_walk.png",
+      "source": "ai:Codex (gpt-6.3-astra, effort low)",
+      "license": "AI 생성 시트 후 픽셀 변환(Pixel Snapper)",
+      "prompt": "A wide horizontal sprite sheet strip of exactly 4 animation frames of the SAME character shown in the reference image (elf): a 4-frame walk cycle loop (contact, passing, contact with the other leg, passing), legs and arms clearly moving. The 4 frames are in ONE row, left to right, evenly spaced, separated by wide empty background gaps (at least 8 blocks), each frame the same scale with feet on the same baseline, facing right. Chunky pixel art that matches the reference exactly: same block size, same colors, same dark outline one block thick, same proportions; every art pixel is a uniform square block of about 6px and the character is about 30 blocks tall in every frame. No anti-aliasing, no gradients, no text, no numbers, no grid lines, no ground shadow, flat solid pure magenta (#FF00FF) background.",
+      "tool_detail": "",
+      "note": "tools/anim.py gen — 후보 2번",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/golem.png",
+      "source": "ai:Codex (gpt-6.3-astra, effort low)",
+      "license": "",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 art/raw/golem.raw.png",
+      "date": "2026-12-13"
+    },
+    {
+      "path": "game/assets/sprites/knight_s.png",
+      "source": "ai:Codex (gpt-6.3-astra, effort low)",
+      "license": "",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 art/raw/knight_s.raw.png",
+      "date": "2026-12-13"
+    },
+    {
+      "path": "game/assets/sprites/shield.png",
+      "source": "ai:Codex (gpt-6.3-astra, effort low)",
+      "license": "AI 생성 후 픽셀 변환(Pixel Snapper)",
+      "prompt": "A large square image (about 1024x1024) of a retro pixel-art game sprite: a small stocky soldier holding a big blue tower shield, full body, standing, facing right. Chunky pixel art where every art pixel is a uniform square block of about 37px; the subject is about 21 blocks tall or wide (bigger subject = more blocks, never bigger blocks), single subject centered, full body visible, bold dark outline one block thick, flat shading with 2-3 tones per color, limited palette, no anti-aliasing, no gradients, no text, no ground shadow, flat solid pure magenta (#FF00FF) background.",
+      "tool_detail": "",
+      "note": "",
+      "date": "2026-12-13"
+    },
+    {
+      "path": "game/assets/sprites/shield_attack.png",
+      "source": "user",
+      "license": "사용자가 준 동작 시트에서 변환(Pixel Snapper)",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 art/inbox_sheets/shield_sheet_hd.webp 의 'attack' 줄 — 생성 도구·출처는 사용자 확인 필요(스팀 AI 고지)",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/shield_dash.png",
+      "source": "user",
+      "license": "사용자가 준 동작 시트에서 변환(Pixel Snapper)",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 art/inbox_sheets/shield_sheet_hd.webp 의 'dash' 줄 — 생성 도구·출처는 사용자 확인 필요(스팀 AI 고지)",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/shield_guard.png",
+      "source": "user",
+      "license": "사용자가 준 동작 시트에서 변환(Pixel Snapper)",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 art/inbox_sheets/shield_sheet_hd.webp 의 'guard' 줄 — 생성 도구·출처는 사용자 확인 필요(스팀 AI 고지)",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/shield_slam.png",
+      "source": "user",
+      "license": "사용자가 준 동작 시트에서 변환(Pixel Snapper)",
+      "prompt": "",
+      "tool_detail": "",
+      "note": "원본 art/inbox_sheets/shield_sheet_hd.webp 의 'slam' 줄 — 생성 도구·출처는 사용자 확인 필요(스팀 AI 고지)",
+      "date": "2026-12-14"
+    },
+    {
+      "path": "game/assets/sprites/slime.png",
+      "source": "ai:Codex (gpt-6.3-astra, effort low)",
+      "license": "AI 생성 후 픽셀 변환(Pixel Snapper)",
+      "prompt": "A large square image (about 1024x1024) of a retro pixel-art game sprite: a cute green slime blob monster with big eyes, facing left. Chunky pixel art where every art pixel is a uniform square block of about 45px; the subject is about 16 blocks tall or wide (bigger subject = more blocks, never bigger blocks), single subject centered, full body visible, bold dark outline one block thick, flat shading with 2-3 tones per color, limited palette, no anti-aliasing, no gradients, no text, no ground shadow, flat solid pure magenta (#FF00FF) background.",
+      "tool_detail": "",
+      "note": "",
+      "date": "2026-12-13"
+    },
+    {
+      "path": "game/assets/sprites/sword.png",
+      "source": "ai:Codex (gpt-6.3-astra, effort low)",
+      "license": "AI 생성 후 픽셀 변환(Pixel Snapper)",
+      "prompt": "A large square image (about 1024x1024) of a retro pixel-art game sprite: a small swordsman soldier with a round helmet, leather armor and a short sword, full body, standing, facing right. Chunky pixel art where every art pixel is a uniform square block of about 30px; the subject is about 27 blocks tall or wide (bigger subject = more blocks, never bigger blocks), single subject centered, full body visible, bold dark outline one block thick, flat shading with 2-3 tones per color, limited palette, no anti-aliasing, no gradients, no text, no ground shadow, flat solid pure magenta (#FF00FF) background.",
+      "tool_detail": "",
+      "note": "",
+      "date": "2026-12-13"
+    }
+  ]
+}

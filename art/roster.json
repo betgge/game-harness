@@ -1,0 +1,15 @@
+[
+ {
+  "hp": 22,
+  "atk": 5,
+  "speed": 75,
+  "range": 16,
+  "cooldown": 0.45,
+  "weight": 20,
+  "id": "elf",
+  "role": "unit",
+  "preset": "fast",
+  "name": "Elf",
+  "note": "빠른 검사: 공격 빠르고 체력 낮음"
+ }
+]

@@ -1,0 +1,8 @@
+{
+  "canvas": 40,
+  "object_cells": 26,
+  "colors": 8,
+  "source": "knight_s.png",
+  "how": "1:1 픽셀 아트",
+  "note": "사용자 지정: 기준 물체 26칸(32x32 캔버스 정도)"
+}

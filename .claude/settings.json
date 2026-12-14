@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [{ "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/tools/hooks/py.sh\" \"$CLAUDE_PROJECT_DIR/tools/hooks/post_edit.py\"", "timeout": 120 }]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [{ "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/tools/hooks/py.sh\" \"$CLAUDE_PROJECT_DIR/tools/hooks/stop_check.py\"", "timeout": 300 }]
+      }
+    ]
+  }
+}
