@@ -65,6 +65,22 @@ local function ready(e, s, foes, friends)
   elseif s.when == "far" then
     local t, dd = nearest(e, foes)
     if t and dd >= s.min_dist * s.min_dist and dd <= s.max_dist * s.max_dist then return t end
+  elseif s.when == "crowd" then
+    -- 사거리 안에 적이 min_count 명 이상
+    local r2, n, t = e.range * e.range, 0, nil
+    each_alive(foes, function(f) if d2(e, f) <= r2 then n = n + 1; t = t or f end end)
+    if n >= s.min_count then return nearest(e, foes) end
+  elseif s.when == "cluster" then
+    -- 사거리 안의 적 중, 둘레 radius 안에 적이 min_count 명 이상 몰린 곳(가장 많이 몰린 적)
+    local r2, rr, best, bn = e.range * e.range, s.radius * s.radius, nil, 0
+    each_alive(foes, function(f)
+      if d2(e, f) <= r2 then
+        local n = 0
+        each_alive(foes, function(g) if d2(f, g) <= rr then n = n + 1 end end)
+        if n > bn then best, bn = f, n end
+      end
+    end)
+    if best and bn >= s.min_count then return best end
   elseif s.when == "hurt" then
     if not nearest(e, foes) then return nil end -- 싸울 상대가 없으면 안 씀
     local r2, hurt = s.radius * s.radius, false
@@ -102,6 +118,46 @@ local function apply(run, e, c, foes, friends, api)
     t.x, t.y = t.x + dx / d * s.knock, t.y + dy / d * s.knock
     t.stun_t = math.max(t.stun_t or 0, s.stun * (t.boss and (s.boss_stun or 1) or 1))
     run.shake = math.max(run.shake or 0, run.data.feel.shake_hurt)
+  elseif s.effect == "shot" then
+    -- 한 발 강하게(불화살)
+    if c.target.hp > 0 then api.hit(run, e, c.target, s.dmg_mult) end
+  elseif s.effect == "spread" then
+    -- 사거리 안 가까운 적 count 명에게 한꺼번에
+    local r2, list = e.range * e.range, {}
+    each_alive(foes, function(f) if d2(e, f) <= r2 then list[#list + 1] = f end end)
+    table.sort(list, function(a, b)
+      local da, db = d2(e, a), d2(e, b)
+      if da ~= db then return da < db end
+      return a.y < b.y
+    end)
+    for i = 1, math.min(s.count, #list) do api.hit(run, e, list[i], s.dmg_mult) end
+  elseif s.effect == "beam" then
+    -- 대상 쪽으로 length 만큼 곧은 광선: 줄에서 width 안의 적 모두
+    local t = c.target
+    local dx, dy = t.x - e.x, t.y - e.y
+    local d = math.sqrt(dx * dx + dy * dy)
+    if d < 0.001 then dx, dy, d = e.face, 0, 1 end
+    local ux, uy = dx / d, dy / d
+    local hits = {}
+    each_alive(foes, function(f)
+      local fx_, fy_ = f.x - e.x, f.y - e.y
+      local along = fx_ * ux + fy_ * uy
+      local side = math.abs(fx_ * uy - fy_ * ux)
+      if along >= 0 and along <= s.length and side <= s.width then hits[#hits + 1] = f end
+    end)
+    for _, f in ipairs(hits) do api.hit(run, e, f, s.dmg_mult) end
+    api.fx(run, { kind = "beam", x1 = e.x, y1 = e.y, x2 = e.x + ux * s.length, y2 = e.y + uy * s.length,
+      w = s.width, t = 0.35, dur = 0.35 })
+  elseif s.effect == "rain" then
+    -- 몰린 곳(대상 자리)에 화살비: radius 안 적 모두
+    local cx, cy, rr = c.target.x, c.target.y, s.radius * s.radius
+    local hits = {}
+    each_alive(foes, function(f)
+      local dx, dy = f.x - cx, f.y - cy
+      if dx * dx + dy * dy <= rr then hits[#hits + 1] = f end
+    end)
+    for _, f in ipairs(hits) do api.hit(run, e, f, s.dmg_mult) end
+    api.fx(run, { kind = "rain", x = cx, y = cy, r = s.radius, t = 0.5, dur = 0.5, seed = run.fx_seq or 0 })
   elseif s.effect == "guard" then
     local r2 = s.radius * s.radius
     each_alive(friends, function(f)

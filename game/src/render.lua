@@ -300,6 +300,36 @@ local function draw_effects(run)
         local up = math.sin(math.min(1, p * 1.6) * math.pi) * (4 + rnd(f.seed or 0, i + 40) * 6)
         love.graphics.rectangle("fill", math.floor(f.x + math.cos(ang) * dist), math.floor(f.y + math.sin(ang) * dist * 0.45 - up), 2, 2)
       end
+    elseif f.kind == "beam" then
+      -- 광선: 굵게 번쩍 → 가늘어지며 사라짐(하늘색 몸통 + 흰 심지, 2칸 점)
+      local p = 1 - f.t / f.dur
+      local dx, dy = f.x2 - f.x1, f.y2 - f.y1
+      local d = math.max(1, math.sqrt(dx * dx + dy * dy))
+      local half = math.max(1, math.floor(f.w * (1 - p) * 0.6))
+      for i = 0, d, 2 do
+        local x, y = math.floor(f.x1 + dx / d * i), math.floor(f.y1 + dy / d * i - 8)
+        UI.set(C.sky, 1 - p * 0.6)
+        love.graphics.rectangle("fill", x, y - half, 2, half * 2)
+        UI.set(C.white, 1 - p)
+        love.graphics.rectangle("fill", x, y - 1, 2, 2)
+      end
+    elseif f.kind == "rain" then
+      -- 화살비: 위에서 비스듬히 떨어지는 짧은 화살들 + 땅에 닿은 자리 먼지
+      local p = 1 - f.t / f.dur
+      for i = 1, 10 do
+        local ang = rnd(f.seed or 0, i) * math.pi * 2
+        local dist = f.r * math.sqrt(rnd(f.seed or 0, i + 30))
+        local gx, gy = f.x + math.cos(ang) * dist, f.y + math.sin(ang) * dist * 0.5
+        local q = math.min(1, p * 1.6 + rnd(f.seed or 0, i + 60) * 0.3)
+        if q < 1 then
+          local x, y = math.floor(gx - (1 - q) * 10), math.floor(gy - (1 - q) * 40)
+          UI.set(C.white, 1)
+          love.graphics.rectangle("fill", x, y, 1, 4)
+        else
+          UI.set(C.mist, 1 - p)
+          love.graphics.rectangle("fill", math.floor(gx) - 1, math.floor(gy), 3, 1)
+        end
+      end
     elseif f.kind == "guard" then
       -- 보호: 시전자에게서 퍼지는 금빛 고리(보호막이 닿는 범위)
       local p = 1 - f.t / f.dur

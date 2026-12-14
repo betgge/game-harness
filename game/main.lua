@@ -19,6 +19,7 @@ local function parse(args)
     elseif a == "--seed" then o.seed = tonumber(list[i + 1])
     elseif a == "--shot" then o.shot = list[i + 1]
     elseif a == "--out" then o.out = list[i + 1]
+    elseif a == "--bow-skill" then o.bow_skill = list[i + 1]
     elseif a == "--filter" then o.filter = list[i + 1]
     elseif a == "--endless" then o.endless = true
     elseif a == "--no-items" then o.no_items = true
@@ -159,6 +160,25 @@ local SCENES = {
     Sandbox.spawn(r, Sandbox.index_of(r, "golem"), h.x + 230, h.y)
     local T = r.data.balance.tick
     for _ = 1, (opts.ticks or 60) do r:step(T) end
+    return r
+  end,
+  -- 궁수 스킬 확인: 궁수 4명(스킬마다 하나씩 바로 준비) vs 몰린 슬라임·골렘, --bow-skill 로 하나만 고름, --ticks 만큼 진행
+  bow_skills = function()
+    local Sandbox = require("src.core.sandbox")
+    local Skills = require("src.core.skills")
+    local r = Sandbox.new(42)
+    local i = Sandbox.index_of(r, "bow")
+    Sandbox.select(r, i)
+    local h = r.hero
+    local only = opts.bow_skill or "beam"
+    Sandbox.spawn(r, i, h.x + 60, h.y)
+    local u = r.units[1]
+    Skills.init(u, r.data)
+    for id in pairs(u.sk) do u.sk[id] = (id == only) and 0 or 999 end
+    for k = 1, 4 do Sandbox.spawn(r, Sandbox.index_of(r, "slime"), h.x + 150 + (k % 2) * 10, h.y - 24 + k * 10) end
+    Sandbox.spawn(r, Sandbox.index_of(r, "golem"), h.x + 200, h.y)
+    local T = r.data.balance.tick
+    for _ = 1, (opts.ticks or 20) do r:step(T) end
     return r
   end,
   -- 무한 모드 30라운드 이후: 가방 6칸

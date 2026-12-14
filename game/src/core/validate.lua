@@ -27,9 +27,10 @@ function V.check(D)
     end
   end
   -- 스킬: 주인이 있는 캐릭터인지, 값이 맞는지
-  local SK_WHEN = { near = true, far = true, hurt = true }
+  local SK_WHEN = { near = true, far = true, hurt = true, crowd = true, cluster = true }
   local SK_NEED = { slam = { "radius", "dmg_mult", "stun" }, dash = { "min_dist", "max_dist", "speed_mult", "dmg_mult", "knock", "stun" },
-    guard = { "radius", "hp_below", "duration", "dmg_taken" } }
+    guard = { "radius", "hp_below", "duration", "dmg_taken" }, shot = { "dmg_mult" },
+    spread = { "count", "min_count", "dmg_mult" }, beam = { "length", "width", "dmg_mult" }, rain = { "radius", "min_count", "dmg_mult" } }
   for owner, list in pairs(D.skills or {}) do
     local known = false
     for _, s in ipairs(D.symbols or {}) do if s.id == owner then known = true end end
@@ -38,12 +39,15 @@ function V.check(D)
     for i, sk in ipairs(list) do
       local nm = string.format("skills.%s[%d]", owner, i)
       if type(sk.id) ~= "string" then err("%s: id 없음", nm) end
-      if not SK_NEED[sk.effect] then err("%s: effect 는 slam/dash/guard", nm) else
+      if not SK_NEED[sk.effect] then err("%s: effect 는 slam/dash/guard/shot/spread/beam/rain", nm) else
         for _, k in ipairs(SK_NEED[sk.effect]) do
           if not num(sk[k]) or sk[k] < 0 then err("%s: %s 는 0 이상 숫자", nm, k) end
         end
       end
-      if not SK_WHEN[sk.when] then err("%s: when 은 near/far/hurt", nm) end
+      if not SK_WHEN[sk.when] then err("%s: when 은 near/far/hurt/crowd/cluster", nm) end
+      if (sk.when == "crowd" or sk.when == "cluster") and not num(sk.min_count) then err("%s: %s 는 min_count 필요", nm, sk.when) end
+      if sk.when == "cluster" and not num(sk.radius) then err("%s: cluster 는 radius 필요", nm) end
+      if sk.anim ~= nil and D.anims and not (D.anims[owner] and D.anims[owner][sk.anim]) then err("%s: 동작 시트 %s 없음", nm, sk.anim) end
       for _, k in ipairs({ "cooldown", "first", "cast" }) do
         if not num(sk[k]) or sk[k] < 0 then err("%s: %s 는 0 이상 숫자", nm, k) end
       end

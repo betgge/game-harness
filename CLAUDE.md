@@ -20,6 +20,7 @@ LÖVE2D(11.5) + Lua 로 만드는 2D 픽셀 게임. 에디터 없이 코드와 �
     - **사람이 준 동작 시트**(줄마다 한 동작, 왼쪽 글씨·흰 바탕 허용): `python tools/anim.py import <id> <파일> --rows attack,slam,dash,guard --frames 6 [--no-denoise --colors 14]`. 한 칸 크기 = 첫 프레임 키 ÷ 게임 그림 키, 줄의 처음·끝 프레임은 게임 그림 원본으로. 원본은 `art/inbox_sheets/`. **작은 JPG(512px)는 얼룩져서 못 쓴다 — 고화질 원본을 받는다.** 장부 출처는 'user'(생성 도구 확인 필요).
     - 공격 프레임 수는 자유: 앞 35% 준비 → 30% 휘두름·충격 → 나머지 복귀(`anim.lua`). idle·walk·attack·hit 밖의 동작(스킬)은 모션 보기 공격 칸에서 **N** 으로 돌려 본다(`--shot motion --motion-act slam`). 
     - **스킬**: 수치 `data/skills.lua`(캐릭터 id별 목록: when=near/far/hurt, effect=slam/dash/guard, cooldown·first·cast·impact), 규칙 `src/core/skills.lua`(field.lua 의 act 가 먼저 부름 — 기절이면 아무것도 안 함, 시전 중이면 보통 공격 안 함). 시전 중엔 `skill_anim` 시트를 시전 시간에 맞춰 처음→끝 한 번 보여 준다. 그리기: 기절 별·보호막 고리·내려찍기 먼지 고리(`render.lua`). 확인 장면 `--shot skills --ticks N`. 테스트 `tests/test_skills.lua`.
+    - **궁수 스킬**(B 세트 시트 b_rain·b_spread·b_beam·b_fire): effect=rain(몰린 곳 범위)/spread(가까운 count 명)/beam(한 줄 꿰뚫기)/shot(한 발 강하게), when=cluster(둘레 radius 에 min_count 명 몰린 곳)/crowd(사거리 안 min_count 명 이상). 목록 순서가 우선순위. 확인 장면 `--shot bow_skills --bow-skill <id> --ticks N`, 테스트 `tests/test_bow_skills.lua`. 넣을 때 시뮬: 스테이지 승률 67.2→77.0%, 무한 평균 19.3→22.0라운드(목표 범위 안).
     - 기절은 강하다: 처음 수치(2.5배·0.8초 기절·7초마다)에서 무한 평균 14.2→40.4라운드로 폭주했다. 보스는 `boss_stun` 배율로 기절을 줄인다.
     - UI 그림 탭 '🎞️ 애니메이션'. 동작 시트는 audit·restyle 에서 빠진다(`art.is_sheet` — art/anims.json 기준).
   - 슬롯 유닛 종류가 늘면 줄 맞을 확률이 떨어져 크게 어려워진다(엘프 추가 때 승률 54%→23%). 슬롯 비용·등장 비율을 시뮬로 다시 맞춘다.
