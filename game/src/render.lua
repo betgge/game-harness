@@ -123,7 +123,11 @@ function R.hit_pose(e)
   if not e.hit_t or e.hit_t <= 0 then return 0, nil end
   local q = 1 - e.hit_t / FE.hit_time
   local kb = (e.hit_dir or -e.face) * FE.knockback_px * (1 - smooth(q))  -- 확 밀렸다가 천천히 복귀
-  if q < FE.jitter_part then kb = kb + ((math.floor(e.hit_t * 60) % 2 == 0) and 1 or -1) end
+  if e.boss then
+    kb = kb * FE.boss_knock_part -- 무거운 보스는 조금만 밀리고 떨지 않음
+  elseif q < FE.jitter_part then
+    kb = kb + ((math.floor(e.hit_t * 60) % 2 == 0) and 1 or -1)
+  end
   if q < FE.white_part then return kb, "white" end
   local t = (q - FE.white_part) / (1 - FE.white_part)
   return kb, { 1, 0.35 + 0.65 * t, 0.35 + 0.65 * t }

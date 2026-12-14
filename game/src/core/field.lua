@@ -106,6 +106,8 @@ local function hit(run, a, target, mult)
   target.hit_dir = a.face
   local kill = target.hp <= 0 and not immune
   local boss = a.boss or target.boss
+  -- 보스 멈칫·흔들림은 영웅이 끼었거나 보스가 때릴 때만(아군 유닛 여럿이 보스를 계속 때리면 화면이 쉬지 않고 멈춰 렉처럼 보였음)
+  local boss_feel = a.boss or (target.boss and a == run.hero)
   if not a.ranged then
     fx(run, { kind = "impact", x = (a.x + target.x) / 2, y = target.y, dir = a.face, t = FE.impact_time,
       dur = FE.impact_time, n = kill and FE.sparks_kill or FE.sparks, seed = run.fx_seq or 0, big = kill or boss })
@@ -118,10 +120,10 @@ local function hit(run, a, target, mult)
   local stop = 0
   if a == run.hero then stop = FE.hitstop_hero end
   if kill then stop = math.max(stop, FE.hitstop_kill) end
-  if boss then stop = math.max(stop, FE.hitstop_boss) end
+  if boss_feel then stop = math.max(stop, FE.hitstop_boss) end
   if stop > 0 then run.hitstop = math.max(run.hitstop or 0, stop) end
   if target == run.hero and not immune then run.shake = math.max(run.shake or 0, FE.shake_hurt) end
-  if boss then run.shake = math.max(run.shake or 0, FE.shake_boss) end
+  if boss_feel then run.shake = math.max(run.shake or 0, FE.shake_boss) end
   if a.ranged then
     run.fx[#run.fx + 1] = { kind = "arrow", x1 = a.x, y1 = a.y, x2 = target.x, y2 = target.y, t = run.data.balance.field.arrow_time,
       dur = run.data.balance.field.arrow_time }
